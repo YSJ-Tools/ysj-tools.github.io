@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단위·데이터 속도 환산기 (평·㎡·Mbps·GB 변환) | YSJ-Tools</title>
+<meta name="description" content="길이·무게·넓이(평↔㎡)·온도부터 데이터 용량(GB↔GiB)과 네트워크 속도(Mbps↔MB/s)까지 브라우저에서 바로 정확하게 환산합니다.">
+<meta name="google-adsense-account" content="ca-pub-9654879371158615">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YSJ-Tools">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="단위·데이터 속도 환산기 (평·㎡·Mbps·GB 변환) | YSJ-Tools">
+<meta property="og:description" content="길이·무게·넓이(평↔㎡)·온도·데이터 용량(SI/IEC)·네트워크 속도(Mbps↔MB/s)를 한 번에 변환하는 무료 웹 도구입니다.">
+<meta property="og:url" content="https://ysj-tools.github.io/unit-converter.html">
+<link rel="canonical" href="https://ysj-tools.github.io/unit-converter.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"단위·데이터 속도 환산기","url":"https://ysj-tools.github.io/unit-converter.html","applicationCategory":"UtilitiesApplication","operatingSystem":"All","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"길이, 무게, 넓이(평·㎡), 온도, 데이터 용량(GB·GiB), 네트워크 속도(Mbps·MB/s)를 브라우저에서 바로 환산하는 무료 웹 도구"}
+</script>
+<link rel="stylesheet" href="./style.css">
+<style>
+.tool-wrap{max-width:920px;margin:44px auto 72px}
+.tool-wrap h1{font-size:clamp(30px,4vw,42px);margin:14px 0 12px}
+.tool-wrap .intro{max-width:none;margin-bottom:24px;font-size:17px}
+.tool-wrap code{display:inline;padding:2px 6px;border-radius:6px;font-size:13px;white-space:normal}
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.cat-tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.cat-tab:hover{border-color:var(--blue);color:var(--blue)}
+.cat-tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff;margin-bottom:20px}
+.card h2{font-size:19px;margin-bottom:14px}
+.conv-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.input,.select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+.input{font-family:Consolas,"JetBrains Mono",monospace;margin-bottom:8px}
+.input:focus,.select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(32,78,217,.14)}
+.input[readonly]{background:#f8fafc;color:var(--blue);font-weight:700}
+.swap-btn{border:1px solid var(--line);background:#eef3fa;color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;height:44px;margin-bottom:8px}
+.swap-btn:hover{background:#dfe8f7;color:var(--blue)}
+.err{margin-top:12px;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:14px;font-weight:600}
+.hidden{display:none}
+.all-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px}
+.all-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#f8fafc}
+.all-item.active{border-color:var(--blue);background:#edf3ff}
+.all-item span{display:block;font-size:12px;color:var(--muted)}
+.all-item strong{display:block;font-family:Consolas,"JetBrains Mono",monospace;font-size:15px;color:var(--ink);margin-top:4px;word-break:break-all}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0 22px}
+.ref-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.ref-table th{background:#f4f6fa;color:var(--ink);font-weight:700;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ref-table td{padding:9px 12px;border-bottom:1px solid var(--line);color:#374961}
+.ref-table tr:last-child td{border-bottom:0}
+.ref-table td.mono{font-family:Consolas,"JetBrains Mono",monospace;color:var(--ink);white-space:nowrap}
+.guide-box{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.guide-box h2{font-size:24px;margin:28px 0 14px}
+.guide-box h2:first-child{margin-top:0}
+.guide-box p,.guide-box li{color:#374961;font-size:15px;line-height:1.85;margin:8px 0}
+@media(max-width:720px){.conv-grid{grid-template-columns:1fr}.swap-btn{width:100%;margin:0}}
+</style>
+</head><body>
+<header><nav class="wrap"><a class="brand" href="./"><i>Y</i>YSJ-Tools</a><div class="actions"><a href="./#download">다운로드</a><a href="./#tools">웹 도구</a><a href="./#guide">사용 가이드</a><a class="source" href="https://github.com/YSJ-Tools/antigravity-korean-manager">GitHub ↗</a></div></nav></header>
+<main class="wrap"><div class="tool-wrap">
+<a href="./">← YSJ-Tools 홈</a>
+<h1>단위·데이터 속도 환산기</h1>
+<p class="intro">일상 단위(길이·무게·넓이 평↔㎡·온도)와 IT 실무 단위(데이터 용량 GB↔GiB, 네트워크 속도 Mbps↔MB/s)를 입력 즉시 전체 단위로 정확하게 변환합니다.</p>
+
+<div id="catTabs" class="cat-tabs" role="tablist" aria-label="단위 카테고리">
+  <button type="button" class="cat-tab" role="tab" data-cat="area" aria-selected="true">넓이 (평·㎡)</button>
+  <button type="button" class="cat-tab" role="tab" data-cat="speed" aria-selected="false">네트워크 속도</button>
+  <button type="button" class="cat-tab" role="tab" data-cat="data" aria-selected="false">데이터 용량</button>
+  <button type="button" class="cat-tab" role="tab" data-cat="length" aria-selected="false">길이</button>
+  <button type="button" class="cat-tab" role="tab" data-cat="mass" aria-selected="false">무게</button>
+  <button type="button" class="cat-tab" role="tab" data-cat="temp" aria-selected="false">온도</button>
+</div>
+
+<div class="card">
+  <h2 id="catTitle">넓이 (평·㎡) 변환</h2>
+  <div class="conv-grid">
+    <div class="field">
+      <label for="fromVal">입력값</label>
+      <input id="fromVal" class="input" value="33" inputmode="decimal" autocomplete="off">
+      <select id="fromUnit" class="select"></select>
+    </div>
+    <button type="button" id="swapBtn" class="swap-btn" title="단위 서로 바꾸기" aria-label="단위 서로 바꾸기">⇄</button>
+    <div class="field">
+      <label for="toVal">변환 결과</label>
+      <input id="toVal" class="input" readonly>
+      <select id="toUnit" class="select"></select>
+    </div>
+  </div>
+  <div id="err" class="err hidden" role="alert"></div>
+  <div id="allGrid" class="all-grid" aria-live="polite"></div>
+</div>
+
+<div class="guide-box">
+  <h2>자주 찾는 실무 환산 기준표</h2>
+  <div class="table-scroll"><table class="ref-table">
+    <thead><tr><th>구분</th><th>기준 식</th><th>실무 예시</th></tr></thead>
+    <tbody>
+      <tr><td><strong>평 ↔ 제곱미터(㎡)</strong></td><td class="mono">1평 = 400/121 ㎡ (≈ 3.305785 ㎡)</td><td>전용 84㎡ ≈ 25.41평, 33평 ≈ 109.09㎡</td></tr>
+      <tr><td><strong>Mbps ↔ MB/s</strong></td><td class="mono">1 Byte = 8 bit (÷ 8)</td><td>100 Mbps = 12.5 MB/s, 1 Gbps = 125 MB/s</td></tr>
+      <tr><td><strong>GB(SI) ↔ GiB(IEC)</strong></td><td class="mono">1 GB = 10⁹ B, 1 GiB = 2³⁰ B</td><td>1 TB(1,000 GB) SSD → Windows 표기 약 931.32 GiB</td></tr>
+      <tr><td><strong>섭씨(°C) ↔ 화씨(°F)</strong></td><td class="mono">°F = °C × 9/5 + 32</td><td>0°C = 32°F, 25°C = 77°F, 100°C = 212°F</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>자주 묻는 질문</h2>
+  <details open><summary>1Gbps 인터넷인데 실제 다운로드 속도가 125 MB/s 이하로 나오는 이유는 무엇인가요?</summary><p>인터넷 회선 속도는 비트 단위(<code>Gbps</code>/<code>Mbps</code>)로 표기하고, 파일 다운로드 창은 바이트 단위(<code>MB/s</code>)로 표기합니다. 1바이트는 8비트이므로 이론상 최대 속도는 <code>1,000 Mbps ÷ 8 = 125 MB/s</code>입니다.</p></details>
+  <details><summary>1TB SSD를 샀는데 Windows 탐색기에서는 왜 931GB로 보이나요?</summary><p>저장장치 제조사는 10진수 기준(<code>1 TB = 1,000³ × 1,000 B</code>)을 쓰지만, Windows는 2진수 기준(<code>1 GiB = 1,024³ B</code>)으로 계산해 단위만 GB로 표시하기 때문입니다. 실제 용량 손실이 아니라 표기 기준 차이입니다.</p></details>
+  <details><summary>평(坪) 계산은 어떤 기준을 쓰나요?</summary><p>대한민국 법정 계량 환산 기준인 <code>1평 = 400 ÷ 121 ㎡ (약 3.305785124 ㎡)</code>를 정확히 적용합니다.</p></details>
+  <p style="margin-top:20px">다른 웹 도구 보기: <a href="sci-calc.html">공학·진법 계산기</a> · <a href="ip-calc.html">IP 서브넷 계산기</a> · <a href="text-counter.html">글자 수·바이트 세기</a></p>
+</div>
+</div></main>
+<footer><div class="wrap"><div class="row"><b>YSJ-Tools</b><div class="actions"><a href="about.html">사이트 소개와 개인정보 안내</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager/issues/new">오류 제보</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager">소스 코드 ↗</a></div></div><p>Google과 독립적으로 운영하는 오픈소스 프로젝트입니다.</p></div></footer>
+
+<script>
+const CATEGORIES = {
+  area: {
+    title: "넓이 (평·㎡) 변환",
+    allowNegative: false,
+    defaultFrom: "pyeong",
+    defaultTo: "m2",
+    defaultVal: "25",
+    units: [
+      { id: "m2", label: "제곱미터 (㎡)", factor: 1 },
+      { id: "pyeong", label: "평 (坪)", factor: 400 / 121 },
+      { id: "km2", label: "제곱킬로미터 (㎢)", factor: 1e6 },
+      { id: "ha", label: "헥타르 (ha)", factor: 1e4 },
+      { id: "ft2", label: "제곱피트 (ft²)", factor: 0.3048 * 0.3048 },
+      { id: "acre", label: "에이커 (acre)", factor: 4046.8564224 }
+    ]
+  },
+  speed: {
+    title: "네트워크 속도 변환",
+    allowNegative: false,
+    defaultFrom: "mbps",
+    defaultTo: "mbs",
+    defaultVal: "100",
+    units: [
+      { id: "bps", label: "bps (bit/s)", factor: 1 },
+      { id: "kbps", label: "Kbps (10³ bit/s)", factor: 1e3 },
+      { id: "mbps", label: "Mbps (10⁶ bit/s)", factor: 1e6 },
+      { id: "gbps", label: "Gbps (10⁹ bit/s)", factor: 1e9 },
+      { id: "bs", label: "B/s (Byte/s)", factor: 8 },
+      { id: "kbs", label: "KB/s (10³ Byte/s)", factor: 8e3 },
+      { id: "mbs", label: "MB/s (10⁶ Byte/s)", factor: 8e6 },
+      { id: "gbs", label: "GB/s (10⁹ Byte/s)", factor: 8e9 }
+    ]
+  },
+  data: {
+    title: "데이터 용량 (SI 10진 / IEC 2진) 변환",
+    allowNegative: false,
+    defaultFrom: "tb",
+    defaultTo: "gib",
+    defaultVal: "1",
+    units: [
+      { id: "b", label: "Byte (B)", factor: 1 },
+      { id: "kb", label: "KB (10³ B)", factor: 1e3 },
+      { id: "mb", label: "MB (10⁶ B)", factor: 1e6 },
+      { id: "gb", label: "GB (10⁹ B)", factor: 1e9 },
+      { id: "tb", label: "TB (10¹² B)", factor: 1e12 },
+      { id: "kib", label: "KiB (2¹⁰ B)", factor: 1024 },
+      { id: "mib", label: "MiB (2²⁰ B)", factor: 1024 ** 2 },
+      { id: "gib", label: "GiB (2³⁰ B)", factor: 1024 ** 3 },
+      { id: "tib", label: "TiB (2⁴⁰ B)", factor: 1024 ** 4 }
+    ]
+  },
+  length: {
+    title: "길이 변환",
+    allowNegative: false,
+    defaultFrom: "in",
+    defaultTo: "cm",
+    defaultVal: "27",
+    units: [
+      { id: "mm", label: "밀리미터 (mm)", factor: 0.001 },
+      { id: "cm", label: "센티미터 (cm)", factor: 0.01 },
+      { id: "m", label: "미터 (m)", factor: 1 },
+      { id: "km", label: "킬로미터 (km)", factor: 1000 },
+      { id: "in", label: "인치 (in)", factor: 0.0254 },
+      { id: "ft", label: "피트 (ft)", factor: 0.3048 },
+      { id: "yd", label: "야드 (yd)", factor: 0.9144 },
+      { id: "mi", label: "마일 (mi)", factor: 1609.344 }
+    ]
+  },
+  mass: {
+    title: "무게 변환",
+    allowNegative: false,
+    defaultFrom: "lb",
+    defaultTo: "kg",
+    defaultVal: "10",
+    units: [
+      { id: "mg", label: "밀리그램 (mg)", factor: 0.001 },
+      { id: "g", label: "그램 (g)", factor: 1 },
+      { id: "kg", label: "킬로그램 (kg)", factor: 1000 },
+      { id: "t", label: "톤 (t)", factor: 1e6 },
+      { id: "oz", label: "온스 (oz)", factor: 28.349523125 },
+      { id: "lb", label: "파운드 (lb)", factor: 453.59237 },
+      { id: "geun", label: "근 (600g 기준)", factor: 600 }
+    ]
+  },
+  temp: {
+    title: "온도 변환",
+    allowNegative: true,
+    defaultFrom: "c",
+    defaultTo: "f",
+    defaultVal: "25",
+    units: [
+      { id: "c", label: "섭씨 (°C)" },
+      { id: "f", label: "화씨 (°F)" },
+      { id: "k", label: "켈빈 (K)" }
+    ]
+  }
+};
+
+function convertValue(catKey, value, fromId, toId) {
+  if (!Number.isFinite(value)) return { error: "유효한 숫자를 입력하세요." };
+  const cat = CATEGORIES[catKey];
+  if (!cat) return { error: "지원하지 않는 카테고리입니다." };
+  if (catKey === "temp") {
+    let c;
+    if (fromId === "c") c = value;
+    else if (fromId === "f") c = (value - 32) * (5 / 9);
+    else if (fromId === "k") c = value - 273.15;
+    else return { error: "지원하지 않는 온도 단위입니다." };
+    if (c < -273.15 - 1e-9) return { error: "절대영도(-273.15°C / 0 K)보다 낮은 온도는 물리적으로 불가능합니다." };
+    let out;
+    if (toId === "c") out = c;
+    else if (toId === "f") out = c * (9 / 5) + 32;
+    else if (toId === "k") out = c + 273.15;
+    else return { error: "지원하지 않는 온도 단위입니다." };
+    return { value: out };
+  }
+  if (!cat.allowNegative && value < 0) return { error: "이 단위는 0 이상의 값을 입력하세요." };
+  const uFrom = cat.units.find(u => u.id === fromId);
+  const uTo = cat.units.find(u => u.id === toId);
+  if (!uFrom || !uTo) return { error: "지원하지 않는 단위입니다." };
+  return { value: (value * uFrom.factor) / uTo.factor };
+}
+
+function formatNum(num) {
+  if (Object.is(num, -0) || Math.abs(num) < 1e-15) return "0";
+  const abs = Math.abs(num);
+  if (abs >= 1e15 || abs < 1e-6) {
+    return Number(num.toPrecision(8)).toExponential().replace(/\.?0+e/, "e");
+  }
+  const clean = Number(num.toPrecision(12));
+  const sign = clean < 0 ? "-" : "";
+  const parts = Math.abs(clean).toString().split(".");
+  parts[0] = Number(parts[0]).toLocaleString("en-US");
+  return sign + (parts.length > 1 ? parts[0] + "." + parts[1] : parts[0]);
+}
+
+function parseInputNumber(raw) {
+  const s = String(raw || "").trim().replace(/,/g, "");
+  if (!s) return { empty: true };
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return { invalid: true };
+  const n = Number(s);
+  if (!Number.isFinite(n)) return { invalid: true };
+  return { value: n };
+}
+
+let activeCat = "area";
+
+function populateUnits() {
+  const cat = CATEGORIES[activeCat];
+  document.getElementById("catTitle").textContent = cat.title;
+  const fromSel = document.getElementById("fromUnit");
+  const toSel = document.getElementById("toUnit");
+  fromSel.textContent = "";
+  toSel.textContent = "";
+  for (const u of cat.units) {
+    const o1 = document.createElement("option");
+    o1.value = u.id; o1.textContent = u.label;
+    const o2 = document.createElement("option");
+    o2.value = u.id; o2.textContent = u.label;
+    fromSel.appendChild(o1);
+    toSel.appendChild(o2);
+  }
+  fromSel.value = cat.defaultFrom;
+  toSel.value = cat.defaultTo;
+  document.getElementById("fromVal").value = cat.defaultVal;
+}
+
+function updateConversion() {
+  const errEl = document.getElementById("err");
+  const toValEl = document.getElementById("toVal");
+  const allGrid = document.getElementById("allGrid");
+  errEl.classList.add("hidden");
+  allGrid.textContent = "";
+
+  const parsed = parseInputNumber(document.getElementById("fromVal").value);
+  if (parsed.empty) { toValEl.value = ""; return; }
+  if (parsed.invalid) {
+    toValEl.value = "";
+    errEl.textContent = "올바른 숫자를 입력하세요.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  const fromId = document.getElementById("fromUnit").value;
+  const toId = document.getElementById("toUnit").value;
+  const res = convertValue(activeCat, parsed.value, fromId, toId);
+  if (res.error) {
+    toValEl.value = "";
+    errEl.textContent = res.error;
+    errEl.classList.remove("hidden");
+    return;
+  }
+  toValEl.value = formatNum(res.value);
+
+  const cat = CATEGORIES[activeCat];
+  const frag = document.createDocumentFragment();
+  for (const u of cat.units) {
+    const r = convertValue(activeCat, parsed.value, fromId, u.id);
+    if (r.error) continue;
+    const div = document.createElement("div");
+    div.className = u.id === toId ? "all-item active" : "all-item";
+    const sp = document.createElement("span");
+    sp.textContent = u.label;
+    const st = document.createElement("strong");
+    st.textContent = formatNum(r.value);
+    div.append(sp, st);
+    frag.appendChild(div);
+  }
+  allGrid.appendChild(frag);
+}
+
+document.querySelectorAll(".cat-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll(".cat-tab").forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+    populateUnits();
+    updateConversion();
+  });
+});
+document.getElementById("fromVal").addEventListener("input", updateConversion);
+document.getElementById("fromUnit").addEventListener("change", updateConversion);
+document.getElementById("toUnit").addEventListener("change", updateConversion);
+document.getElementById("swapBtn").addEventListener("click", () => {
+  const fromSel = document.getElementById("fromUnit");
+  const toSel = document.getElementById("toUnit");
+  const tmp = fromSel.value;
+  fromSel.value = toSel.value;
+  toSel.value = tmp;
+  updateConversion();
+});
+
+populateUnits();
+updateConversion();
+</script>
+</body></html>

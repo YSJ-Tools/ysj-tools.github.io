@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공학·진법 계산기 (수식·2진수·16진수·비트 연산) | YSJ-Tools</title>
+<meta name="description" content="삼각함수(DEG/RAD)·로그·거듭제곱·팩토리얼 수식 계산과 64비트 2진수·8진수·10진수·16진수 진법 변환 및 비트 연산을 브라우저에서 바로 계산합니다.">
+<meta name="google-adsense-account" content="ca-pub-9654879371158615">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YSJ-Tools">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="공학·진법 계산기 (수식·2진수·16진수·비트 연산) | YSJ-Tools">
+<meta property="og:description" content="안전한 수식 파서 기반 공학용 계산기와 64비트 2/8/10/16진수 진법·비트 연산기입니다.">
+<meta property="og:url" content="https://ysj-tools.github.io/sci-calc.html">
+<link rel="canonical" href="https://ysj-tools.github.io/sci-calc.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"공학·진법 계산기","url":"https://ysj-tools.github.io/sci-calc.html","applicationCategory":"UtilitiesApplication","operatingSystem":"All","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"삼각함수(DEG/RAD), 로그, 거듭제곱, 팩토리얼 공학 수식 계산과 64비트 2/8/10/16진수 진법 변환 및 비트 연산을 제공하는 무료 웹 도구"}
+</script>
+<link rel="stylesheet" href="./style.css">
+<style>
+.tool-wrap{max-width:920px;margin:44px auto 72px}
+.tool-wrap h1{font-size:clamp(30px,4vw,42px);margin:14px 0 12px}
+.tool-wrap .intro{max-width:none;margin-bottom:24px;font-size:17px}
+.tool-wrap code{display:inline;padding:2px 6px;border-radius:6px;font-size:13px;white-space:normal}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.mode-tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.mode-tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff;margin-bottom:20px}
+.card h2{font-size:19px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hidden{display:none}
+.expr-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.input,.select{border:1px solid #cbd5e1;border-radius:10px;padding:11px 13px;font-family:Consolas,"JetBrains Mono",monospace;font-size:16px;color:var(--ink);background:#fff}
+.input{flex:1;min-width:220px}
+.input:focus,.select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(32,78,217,.14)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;white-space:nowrap}
+.btn:hover{background:#153cb5}
+.btn-sub{background:#eef3fa;color:var(--ink)}
+.btn-sub:hover{background:#dfe8f7;color:var(--blue)}
+.angle-toggle{display:inline-flex;background:#e3e8f2;padding:3px;border-radius:8px;gap:3px}
+.angle-toggle button{border:0;background:transparent;padding:4px 10px;border-radius:6px;font:inherit;font-size:12px;font-weight:700;color:#47546b;cursor:pointer}
+.angle-toggle button[aria-pressed="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.result-banner{margin-top:14px;padding:14px 16px;border-radius:12px;background:#f4f6fa;border:1px solid var(--line);font-family:Consolas,"JetBrains Mono",monospace;font-size:20px;font-weight:700;color:var(--blue);word-break:break-all;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.err{margin-top:12px;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:14px;font-weight:600}
+.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.key{border:1px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:10px;padding:10px 6px;font-family:Consolas,"JetBrains Mono",monospace;font-size:14px;font-weight:700;cursor:pointer}
+.key:hover{border-color:var(--blue);background:#edf3ff;color:var(--blue)}
+.key.op{background:#eef3fa}
+.key.eq{background:var(--blue);color:#fff;border-color:var(--blue)}
+.key.eq:hover{background:#153cb5;color:#fff}
+.hist-list{list-style:none;margin:10px 0 0;padding:0;max-height:180px;overflow:auto}
+.hist-list li button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 6px;font-family:Consolas,monospace;font-size:13px;color:#374961;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.hist-list li button:hover{background:#f7faff;color:var(--blue)}
+.base-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.base-field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.base-field .input{width:100%;font-size:14px}
+.bit-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.bit-row .input{min-width:140px;font-size:14px}
+.guide-box{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.guide-box h2{font-size:24px;margin:28px 0 14px}
+.guide-box h2:first-child{margin-top:0}
+.guide-box p,.guide-box li{color:#374961;font-size:15px;line-height:1.85;margin:8px 0}
+@media(max-width:680px){.keypad{grid-template-columns:repeat(4,1fr)}.base-grid{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header><nav class="wrap"><a class="brand" href="./"><i>Y</i>YSJ-Tools</a><div class="actions"><a href="./#download">다운로드</a><a href="./#tools">웹 도구</a><a href="./#guide">사용 가이드</a><a class="source" href="https://github.com/YSJ-Tools/antigravity-korean-manager">GitHub ↗</a></div></nav></header>
+<main class="wrap"><div class="tool-wrap">
+<a href="./">← YSJ-Tools 홈</a>
+<h1>공학·진법 계산기</h1>
+<p class="intro">삼각함수(DEG/RAD)·로그·거듭제곱·팩토리얼 수식 계산과 64비트 2진수·8진수·10진수·16진수 진법 변환 및 비트 연산을 브라우저에서 바로 수행합니다.</p>
+
+<div class="mode-tabs" role="tablist">
+  <button type="button" class="mode-tab" role="tab" data-mode="sci" aria-selected="true">공학 수식 계산기</button>
+  <button type="button" class="mode-tab" role="tab" data-mode="prog" aria-selected="false">진법 변환 · 비트 연산 (64비트)</button>
+</div>
+
+<div id="sciPane">
+  <div class="card">
+    <h2>
+      <span>수식 입력</span>
+      <div class="angle-toggle" role="group" aria-label="각도 단위">
+        <button type="button" id="degBtn" aria-pressed="true">DEG (°)</button>
+        <button type="button" id="radBtn" aria-pressed="false">RAD</button>
+      </div>
+    </h2>
+    <div class="expr-row">
+      <input id="exprInput" class="input" placeholder="예: sin(30) + 2^3^2 / sqrt(16)" autocomplete="off">
+      <button type="button" id="evalBtn" class="btn">계산</button>
+    </div>
+    <div id="sciErr" class="err hidden" role="alert"></div>
+    <div class="result-banner">
+      <span id="sciResult">0</span>
+      <button type="button" id="copySciBtn" class="btn btn-sub" style="padding:6px 12px;font-size:12px">복사</button>
+    </div>
+
+    <div class="keypad" aria-label="공학 키패드">
+      <button type="button" class="key op" data-ins="sin(">sin</button>
+      <button type="button" class="key op" data-ins="cos(">cos</button>
+      <button type="button" class="key op" data-ins="tan(">tan</button>
+      <button type="button" class="key op" data-ins="log(">log₁₀</button>
+      <button type="button" class="key op" data-ins="ln(">ln</button>
+      <button type="button" class="key op" data-ins="sqrt(">√</button>
+
+      <button type="button" class="key op" data-ins="(">(</button>
+      <button type="button" class="key op" data-ins=")">)</button>
+      <button type="button" class="key op" data-ins="^">xʸ</button>
+      <button type="button" class="key op" data-ins="!">n!</button>
+      <button type="button" class="key op" data-ins="pi">π</button>
+      <button type="button" class="key op" data-ins="e">e</button>
+
+      <button type="button" class="key" data-ins="7">7</button>
+      <button type="button" class="key" data-ins="8">8</button>
+      <button type="button" class="key" data-ins="9">9</button>
+      <button type="button" class="key op" data-ins="/">÷</button>
+      <button type="button" class="key op" data-ins="Ans">Ans</button>
+      <button type="button" class="key op" id="bkspBtn">⌫</button>
+
+      <button type="button" class="key" data-ins="4">4</button>
+      <button type="button" class="key" data-ins="5">5</button>
+      <button type="button" class="key" data-ins="6">6</button>
+      <button type="button" class="key op" data-ins="*">×</button>
+      <button type="button" class="key op" data-ins="%">%</button>
+      <button type="button" class="key op" id="acBtn">AC</button>
+
+      <button type="button" class="key" data-ins="1">1</button>
+      <button type="button" class="key" data-ins="2">2</button>
+      <button type="button" class="key" data-ins="3">3</button>
+      <button type="button" class="key op" data-ins="-">−</button>
+      <button type="button" class="key" data-ins="0">0</button>
+      <button type="button" class="key" data-ins=".">.</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span>계산 기록 (클릭해 다시 입력)</span><button type="button" id="clearHistBtn" class="btn btn-sub" style="padding:6px 12px;font-size:12px">기록 지우기</button></h2>
+    <ul id="histList" class="hist-list"></ul>
+  </div>
+</div>
+
+<div id="progPane" class="hidden">
+  <div class="card">
+    <h2>
+      <span>실시간 진법 변환 (부호 없는 정수)</span>
+      <select id="bitWidth" class="select" style="font-size:13px;padding:6px 10px">
+        <option value="8">8-bit (0 ~ 255)</option>
+        <option value="16">16-bit (0 ~ 65,535)</option>
+        <option value="32">32-bit</option>
+        <option value="64" selected>64-bit</option>
+      </select>
+    </h2>
+    <div class="base-grid">
+      <div class="base-field"><label for="decIn">10진수 (DEC)</label><input id="decIn" class="input" value="255" autocomplete="off"></div>
+      <div class="base-field"><label for="hexIn">16진수 (HEX)</label><input id="hexIn" class="input" value="FF" autocomplete="off"></div>
+      <div class="base-field"><label for="binIn">2진수 (BIN)</label><input id="binIn" class="input" value="11111111" autocomplete="off"></div>
+      <div class="base-field"><label for="octIn">8진수 (OCT)</label><input id="octIn" class="input" value="377" autocomplete="off"></div>
+    </div>
+    <div id="baseErr" class="err hidden" role="alert"></div>
+  </div>
+
+  <div class="card">
+    <h2>비트 연산 (A op B)</h2>
+    <div class="bit-row">
+      <input id="bitA" class="input" value="0xF0" placeholder="A (예: 0xF0, 0b1100, 240)">
+      <select id="bitOp" class="select" style="font-size:14px">
+        <option value="AND">AND (&amp;)</option>
+        <option value="OR">OR (|)</option>
+        <option value="XOR">XOR (^)</option>
+        <option value="NOT">NOT (~A)</option>
+        <option value="SHL">왼쪽 시프트 (&lt;&lt;)</option>
+        <option value="SHR">오른쪽 시프트 (&gt;&gt;)</option>
+      </select>
+      <input id="bitB" class="input" value="0x0F" placeholder="B (NOT 제외)">
+      <button type="button" id="bitEvalBtn" class="btn">연산</button>
+    </div>
+    <div id="bitErr" class="err hidden" role="alert"></div>
+    <div id="bitRes" class="result-banner" style="font-size:15px">DEC: 0 · HEX: 0x0 · BIN: 0b0</div>
+  </div>
+</div>
+
+<div class="guide-box">
+  <h2>지원하는 수식 및 주의 사항</h2>
+  <ul>
+    <li><strong>연산자 우선순위</strong>: 괄호 → 팩토리얼(<code>n!</code>) → 거듭제곱(<code>^</code>, 우결합: <code>2^3^2 = 512</code>) → 단항 부호(<code>-3^2 = -9</code>) → 곱셈·나눗셈·나머지 → 덧셈·뺄셈 순으로 표준 수학 규칙을 따릅니다.</li>
+    <li><strong>삼각함수 정확도</strong>: <code>DEG</code> 모드에서 <code>sin(180) = 0</code>, <code>cos(90) = 0</code>으로 정확히 처리하며, <code>tan(90)</code>처럼 정의되지 않는 값은 무한대 오류로 안내합니다.</li>
+    <li><strong>64비트 진법·비트 연산</strong>: JavaScript 32비트 비트 연산의 오버플로우 한계를 피하기 위해 <code>BigInt</code>로 64비트까지 정확하게 계산합니다. 비트 연산 입력란은 <code>0x</code>(16진), <code>0b</code>(2진), <code>0o</code>(8진), 10진수를 자동 인식합니다.</li>
+  </ul>
+  <p style="margin-top:20px">다른 웹 도구 보기: <a href="unit-converter.html">단위·데이터 속도 환산기</a> · <a href="ip-calc.html">IP 서브넷 계산기</a> · <a href="sha256-check.html">파일 SHA-256 검사기</a></p>
+</div>
+</div></main>
+<footer><div class="wrap"><div class="row"><b>YSJ-Tools</b><div class="actions"><a href="about.html">사이트 소개와 개인정보 안내</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager/issues/new">오류 제보</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager">소스 코드 ↗</a></div></div><p>Google과 독립적으로 운영하는 오픈소스 프로젝트입니다.</p></div></footer>
+
+<script>
+// ---------- Safe Recursive-Descent Math Expression Parser (NO eval) ----------
+const MATH_FUNCS = new Set(["sin","cos","tan","asin","acos","atan","log","ln","sqrt","abs","exp"]);
+
+function tokenize(expr) {
+  const s = String(expr || "").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, "pi");
+  const tokens = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (/\d|\./.test(ch)) {
+      let start = i;
+      let dot = false;
+      while (i < s.length && (/\d/.test(s[i]) || (s[i] === "." && !dot))) {
+        if (s[i] === ".") dot = true;
+        i++;
+      }
+      if (i < s.length && (s[i] === "e" || s[i] === "E")) {
+        let j = i + 1;
+        if (s[j] === "+" || s[j] === "-") j++;
+        if (j < s.length && /\d/.test(s[j])) {
+          i = j;
+          while (i < s.length && /\d/.test(s[i])) i++;
+        }
+      }
+      const raw = s.slice(start, i);
+      if (raw === ".") throw new Error("잘못된 숫자 형식입니다.");
+      tokens.push({ type: "num", value: Number(raw) });
+      continue;
+    }
+    if (/[a-zA-Z]/.test(ch)) {
+      let start = i;
+      while (i < s.length && /[a-zA-Z0-9]/.test(s[i])) i++;
+      tokens.push({ type: "id", value: s.slice(start, i) });
+      continue;
+    }
+    if ("+-*/%^()!".includes(ch)) {
+      tokens.push({ type: "op", value: ch });
+      i++;
+      continue;
+    }
+    throw new Error("지원하지 않는 문자입니다: " + ch);
+  }
+  // Insert implicit multiplication: e.g. 2pi, 2(3+4), (2)(3), 3!2
+  const out = [];
+  for (let k = 0; k < tokens.length; k++) {
+    const cur = tokens[k];
+    if (out.length > 0) {
+      const prev = out[out.length - 1];
+      const prevIsVal = prev.type === "num" || (prev.type === "id" && !MATH_FUNCS.has(prev.value.toLowerCase())) || (prev.type === "op" && (prev.value === ")" || prev.value === "!"));
+      const curStartsVal = cur.type === "num" || cur.type === "id" || (cur.type === "op" && cur.value === "(");
+      if (prevIsVal && curStartsVal) out.push({ type: "op", value: "*" });
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+function factorial(n) {
+  if (!Number.isInteger(n) || n < 0) throw new Error("팩토리얼(!)은 0 이상의 정수만 계산할 수 있습니다.");
+  if (n > 170) throw new Error("170! 초과는 표시 범위를 넘습니다.");
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+function evalExpression(expr, degMode, ansVal) {
+  const tokens = tokenize(expr);
+  if (tokens.length === 0) throw new Error("수식을 입력하세요.");
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const consume = () => tokens[pos++];
+
+  function parseAddSub() {
+    let left = parseMulDiv();
+    while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+      const op = consume().value;
+      const right = parseMulDiv();
+      left = op === "+" ? left + right : left - right;
+    }
+    return left;
+  }
+
+  function parseMulDiv() {
+    let left = parseUnary();
+    while (peek() && peek().type === "op" && (peek().value === "*" || peek().value === "/" || peek().value === "%")) {
+      const op = consume().value;
+      const right = parseUnary();
+      if (op === "*") left *= right;
+      else if (op === "/") {
+        if (right === 0) throw new Error("0으로 나눌 수 없습니다.");
+        left /= right;
+      } else {
+        if (right === 0) throw new Error("0으로 나머지 연산을 할 수 없습니다.");
+        left %= right;
+      }
+    }
+    return left;
+  }
+
+  function parseUnary() {
+    if (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+      const op = consume().value;
+      const val = parseUnary();
+      return op === "-" ? -val : val;
+    }
+    return parsePow();
+  }
+
+  // Right-associative power: 2^3^2 = 2^(3^2) = 512, and -3^2 = -(3^2) = -9
+  function parsePow() {
+    const base = parsePostfix();
+    if (peek() && peek().type === "op" && peek().value === "^") {
+      consume();
+      const exp = parseUnary();
+      const r = Math.pow(base, exp);
+      if (!Number.isFinite(r)) throw new Error("거듭제곱 결과가 실수 범위를 벗어났습니다.");
+      return r;
+    }
+    return base;
+  }
+
+  function parsePostfix() {
+    let val = parsePrimary();
+    while (peek() && peek().type === "op" && peek().value === "!") {
+      consume();
+      val = factorial(val);
+    }
+    return val;
+  }
+
+  function applyFunc(name, arg) {
+    const toRad = x => (degMode ? (x * Math.PI) / 180 : x);
+    const fromRad = x => (degMode ? (x * 180) / Math.PI : x);
+    if (name === "sin") {
+      if (degMode && Math.abs(arg % 180) < 1e-12) return 0;
+      return Math.sin(toRad(arg));
+    }
+    if (name === "cos") {
+      if (degMode && Math.abs(((arg - 90) % 180 + 180) % 180) < 1e-12) return 0;
+      return Math.cos(toRad(arg));
+    }
+    if (name === "tan") {
+      if (degMode) {
+        const mod180 = ((arg % 180) + 180) % 180;
+        if (Math.abs(mod180 - 90) < 1e-12) throw new Error("tan(" + arg + "°)는 정의되지 않습니다.");
+        if (Math.abs(mod180) < 1e-12) return 0;
+      } else {
+        if (Math.abs(Math.cos(arg)) < 1e-14) throw new Error("tan 값이 정의되지 않습니다.");
+      }
+      return Math.tan(toRad(arg));
+    }
+    if (name === "asin") {
+      if (arg < -1 || arg > 1) throw new Error("asin 입력은 -1 ~ 1 범위여야 합니다.");
+      return fromRad(Math.asin(arg));
+    }
+    if (name === "acos") {
+      if (arg < -1 || arg > 1) throw new Error("acos 입력은 -1 ~ 1 범위여야 합니다.");
+      return fromRad(Math.acos(arg));
+    }
+    if (name === "atan") return fromRad(Math.atan(arg));
+    if (name === "log") {
+      if (arg <= 0) throw new Error("log 입력은 0보다 커야 합니다.");
+      return Math.log10(arg);
+    }
+    if (name === "ln") {
+      if (arg <= 0) throw new Error("ln 입력은 0보다 커야 합니다.");
+      return Math.log(arg);
+    }
+    if (name === "sqrt") {
+      if (arg < 0) throw new Error("음수의 제곱근은 실수 범위에서 계산할 수 없습니다.");
+      return Math.sqrt(arg);
+    }
+    if (name === "abs") return Math.abs(arg);
+    if (name === "exp") return Math.exp(arg);
+    throw new Error("알 수 없는 함수입니다: " + name);
+  }
+
+  function parsePrimary() {
+    const t = peek();
+    if (!t) throw new Error("수식이 완전하지 않습니다.");
+    if (t.type === "num") { consume(); return t.value; }
+    if (t.type === "id") {
+      consume();
+      const lower = t.value.toLowerCase();
+      if (lower === "pi") return Math.PI;
+      if (lower === "e") return Math.E;
+      if (lower === "ans") return ansVal;
+      if (MATH_FUNCS.has(lower)) {
+        if (!peek() || peek().type !== "op" || peek().value !== "(") {
+          throw new Error(lower + " 함수 뒤에 괄호 '('가 필요합니다.");
+        }
+        consume();
+        const arg = parseAddSub();
+        if (!peek() || peek().type !== "op" || peek().value !== ")") {
+          throw new Error("닫는 괄호 ')'가 빠져 있습니다.");
+        }
+        consume();
+        return applyFunc(lower, arg);
+      }
+      throw new Error("알 수 없는 식별자입니다: " + t.value);
+    }
+    if (t.type === "op" && t.value === "(") {
+      consume();
+      const val = parseAddSub();
+      if (!peek() || peek().type !== "op" || peek().value !== ")") {
+        throw new Error("닫는 괄호 ')'가 빠져 있습니다.");
+      }
+      consume();
+      return val;
+    }
+    throw new Error("예상치 못한 기호입니다: " + t.value);
+  }
+
+  const result = parseAddSub();
+  if (pos < tokens.length) throw new Error("수식 끝부분에 잘못된 입력이 있습니다.");
+  if (!Number.isFinite(result)) throw new Error("계산 결과가 표현 범위를 벗어났습니다.");
+  return result;
+}
+
+function formatSciResult(num) {
+  if (Object.is(num, -0) || Math.abs(num) < 1e-14) return "0";
+  const abs = Math.abs(num);
+  if (abs >= 1e15 || abs < 1e-7) return Number(num.toPrecision(10)).toExponential().replace(/\.?0+e/, "e");
+  return Number(num.toPrecision(12)).toString();
+}
+
+// ---------- 64-bit BigInt Base & Bitwise Helpers ----------
+function getMask(bits) {
+  return (1n << BigInt(bits)) - 1n;
+}
+
+function parseBaseString(raw, radix, bits) {
+  let s = String(raw || "").trim().replace(/[_\s]/g, "");
+  if (!s) return { empty: true };
+  if (radix === 16) s = s.replace(/^0x/i, "");
+  if (radix === 2) s = s.replace(/^0b/i, "");
+  if (radix === 8) s = s.replace(/^0o/i, "");
+  const patterns = { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9a-fA-F]+$/ };
+  if (!patterns[radix].test(s)) return { error: radix + "진수 형식이 올바르지 않습니다." };
+  const prefix = radix === 16 ? "0x" : radix === 2 ? "0b" : radix === 8 ? "0o" : "";
+  const val = BigInt(prefix + s);
+  const max = getMask(bits);
+  if (val > max) return { error: bits + "-bit 범위(최대 " + max.toString() + ")를 초과했습니다." };
+  return { value: val };
+}
+
+function parseAutoInt(raw, bits) {
+  const s = String(raw || "").trim().replace(/[_\s]/g, "");
+  if (!s) return { error: "값을 입력하세요." };
+  if (/^0x/i.test(s)) return parseBaseString(s, 16, bits);
+  if (/^0b/i.test(s)) return parseBaseString(s, 2, bits);
+  if (/^0o/i.test(s)) return parseBaseString(s, 8, bits);
+  return parseBaseString(s, 10, bits);
+}
+
+function evalBitwise(aRaw, op, bRaw, bits) {
+  const a = parseAutoInt(aRaw, bits);
+  if (a.error) return { error: "A 입력 오류: " + a.error };
+  const mask = getMask(bits);
+  if (op === "NOT") return { value: (~a.value) & mask };
+  const b = parseAutoInt(bRaw, bits);
+  if (b.error) return { error: "B 입력 오류: " + b.error };
+  if (op === "AND") return { value: (a.value & b.value) & mask };
+  if (op === "OR") return { value: (a.value | b.value) & mask };
+  if (op === "XOR") return { value: (a.value ^ b.value) & mask };
+  if (op === "SHL") {
+    if (b.value >= BigInt(bits)) return { value: 0n };
+    return { value: (a.value << b.value) & mask };
+  }
+  if (op === "SHR") {
+    if (b.value >= BigInt(bits)) return { value: 0n };
+    return { value: (a.value >> b.value) & mask };
+  }
+  return { error: "지원하지 않는 연산입니다." };
+}
+
+// ---------- UI Binding ----------
+let degMode = true;
+let lastAns = 0;
+const sciHistory = [];
+
+function runSciEval() {
+  const errEl = document.getElementById("sciErr");
+  errEl.classList.add("hidden");
+  const expr = document.getElementById("exprInput").value.trim();
+  try {
+    const val = evalExpression(expr, degMode, lastAns);
+    lastAns = val;
+    const formatted = formatSciResult(val);
+    document.getElementById("sciResult").textContent = formatted;
+    sciHistory.unshift({ expr, res: formatted });
+    if (sciHistory.length > 15) sciHistory.pop();
+    renderHistory();
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.classList.remove("hidden");
+  }
+}
+
+function renderHistory() {
+  const ul = document.getElementById("histList");
+  ul.textContent = "";
+  for (const item of sciHistory) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const left = document.createElement("span");
+    left.textContent = item.expr;
+    const right = document.createElement("strong");
+    right.textContent = "= " + item.res;
+    btn.append(left, right);
+    btn.addEventListener("click", () => {
+      document.getElementById("exprInput").value = item.expr;
+      runSciEval();
+    });
+    li.appendChild(btn);
+    ul.appendChild(li);
+  }
+}
+
+document.querySelectorAll(".mode-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const mode = btn.dataset.mode;
+    document.querySelectorAll(".mode-tab").forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+    document.getElementById("sciPane").classList.toggle("hidden", mode !== "sci");
+    document.getElementById("progPane").classList.toggle("hidden", mode !== "prog");
+  });
+});
+
+document.getElementById("degBtn").addEventListener("click", () => {
+  degMode = true;
+  document.getElementById("degBtn").setAttribute("aria-pressed", "true");
+  document.getElementById("radBtn").setAttribute("aria-pressed", "false");
+});
+document.getElementById("radBtn").addEventListener("click", () => {
+  degMode = false;
+  document.getElementById("degBtn").setAttribute("aria-pressed", "false");
+  document.getElementById("radBtn").setAttribute("aria-pressed", "true");
+});
+
+document.getElementById("evalBtn").addEventListener("click", runSciEval);
+document.getElementById("exprInput").addEventListener("keydown", e => { if (e.key === "Enter") runSciEval(); });
+document.querySelectorAll("[data-ins]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const el = document.getElementById("exprInput");
+    el.value += btn.dataset.ins;
+    el.focus();
+  });
+});
+document.getElementById("bkspBtn").addEventListener("click", () => {
+  const el = document.getElementById("exprInput");
+  el.value = el.value.slice(0, -1);
+  el.focus();
+});
+document.getElementById("acBtn").addEventListener("click", () => {
+  document.getElementById("exprInput").value = "";
+  document.getElementById("sciResult").textContent = "0";
+  document.getElementById("sciErr").classList.add("hidden");
+});
+document.getElementById("clearHistBtn").addEventListener("click", () => { sciHistory.length = 0; renderHistory(); });
+document.getElementById("copySciBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(document.getElementById("sciResult").textContent);
+    const b = document.getElementById("copySciBtn");
+    b.textContent = "복사됨!";
+    setTimeout(() => { b.textContent = "복사"; }, 1200);
+  } catch (_) {}
+});
+
+function syncBases(sourceId, radix) {
+  const bits = Number(document.getElementById("bitWidth").value);
+  const errEl = document.getElementById("baseErr");
+  errEl.classList.add("hidden");
+  const raw = document.getElementById(sourceId).value;
+  const parsed = parseBaseString(raw, radix, bits);
+  if (parsed.empty) {
+    ["decIn","hexIn","binIn","octIn"].forEach(id => { if (id !== sourceId) document.getElementById(id).value = ""; });
+    return;
+  }
+  if (parsed.error) {
+    errEl.textContent = parsed.error;
+    errEl.classList.remove("hidden");
+    return;
+  }
+  const v = parsed.value;
+  if (sourceId !== "decIn") document.getElementById("decIn").value = v.toString(10);
+  if (sourceId !== "hexIn") document.getElementById("hexIn").value = v.toString(16).toUpperCase();
+  if (sourceId !== "binIn") document.getElementById("binIn").value = v.toString(2);
+  if (sourceId !== "octIn") document.getElementById("octIn").value = v.toString(8);
+}
+
+document.getElementById("decIn").addEventListener("input", () => syncBases("decIn", 10));
+document.getElementById("hexIn").addEventListener("input", () => syncBases("hexIn", 16));
+document.getElementById("binIn").addEventListener("input", () => syncBases("binIn", 2));
+document.getElementById("octIn").addEventListener("input", () => syncBases("octIn", 8));
+document.getElementById("bitWidth").addEventListener("change", () => { syncBases("decIn", 10); runBitwise(); });
+
+function runBitwise() {
+  const bits = Number(document.getElementById("bitWidth").value);
+  const errEl = document.getElementById("bitErr");
+  errEl.classList.add("hidden");
+  const res = evalBitwise(
+    document.getElementById("bitA").value,
+    document.getElementById("bitOp").value,
+    document.getElementById("bitB").value,
+    bits
+  );
+  if (res.error) {
+    errEl.textContent = res.error;
+    errEl.classList.remove("hidden");
+    return;
+  }
+  const v = res.value;
+  document.getElementById("bitRes").textContent = "DEC: " + v.toString(10) + "  ·  HEX: 0x" + v.toString(16).toUpperCase() + "  ·  BIN: 0b" + v.toString(2);
+}
+
+document.getElementById("bitEvalBtn").addEventListener("click", runBitwise);
+document.getElementById("bitA").addEventListener("keydown", e => { if (e.key === "Enter") runBitwise(); });
+document.getElementById("bitB").addEventListener("keydown", e => { if (e.key === "Enter") runBitwise(); });
+document.getElementById("bitOp").addEventListener("change", () => {
+  document.getElementById("bitB").disabled = document.getElementById("bitOp").value === "NOT";
+  runBitwise();
+});
+runBitwise();
+</script>
+</body></html>
