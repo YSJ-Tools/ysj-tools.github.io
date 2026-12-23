@@ -5,10 +5,16 @@
 <title>다운로드한 EXE의 SHA-256 확인하기 | YSJ-Tools</title>
 <meta name="description" content="Windows PowerShell에서 직접 파일을 확인하고 배포된 버전과 대조하는 방법입니다.">
 <meta name="google-adsense-account" content="ca-pub-9654879371158615">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="YSJ-Tools">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="다운로드한 EXE의 SHA-256 확인하기 | YSJ-Tools">
+<meta property="og:description" content="Windows PowerShell에서 직접 파일을 확인하고 배포된 버전과 대조하는 방법입니다.">
+<meta property="og:url" content="https://ysj-tools.github.io/verify.html">
 <link rel="canonical" href="https://ysj-tools.github.io/verify.html">
 <link rel="stylesheet" href="./style.css">
 </head><body>
-<header><nav class="wrap"><a class="brand" href="./"><i>Y</i>YSJ-Tools</a><div class="actions"><a href="./#download">다운로드</a><a href="./#guide">사용 가이드</a><a class="source" href="https://github.com/YSJ-Tools/antigravity-korean-manager">GitHub ↗</a></div></nav></header>
+<header><nav class="wrap"><a class="brand" href="./"><i>Y</i>YSJ-Tools</a><div class="actions"><a href="./#download">다운로드</a><a href="./#tools">웹 도구</a><a href="./#guide">사용 가이드</a><a class="source" href="https://github.com/YSJ-Tools/antigravity-korean-manager">GitHub ↗</a></div></nav></header>
 <main class="wrap"><article><a href="./">← YSJ-Tools 홈</a><h1>다운로드한 EXE의 SHA-256 확인하기</h1><p class="intro">Windows PowerShell에서 직접 파일을 확인하고 배포된 버전과 대조하는 방법입니다.</p>
 <h2>먼저 버전을 맞추세요</h2><p>이 안내의 기준은 <a href="https://github.com/YSJ-Tools/antigravity-korean-manager/releases/tag/v0.2.0-beta.1">0.2.0 베타 1 배포본</a>입니다. 파일 이름이 같더라도 버전이 달라지면 해시가 바뀝니다. 배포 페이지에서 받은 EXE와 소스 코드 압축 파일은 서로 다른 파일입니다.</p>
 <h2>내 PC에서 계산하기</h2><ol><li>다운로드한 EXE가 있는 폴더를 파일 탐색기에서 엽니다.</li><li>주소창에 powershell을 입력하고 Enter를 누릅니다.</li><li>아래 명령을 실행합니다. 브라우저가 파일명 뒤에 (1)을 붙였다면 명령의 파일명도 맞춰 주세요.</li></ol>

@@ -12,6 +12,9 @@
 <meta property="og:description" content="설치 없이 브라우저에서 폴더 안의 텍스트 파일 내용을 검색하고 하이라이트로 확인합니다. 파일은 서버로 전송되지 않습니다.">
 <meta property="og:url" content="https://ysj-tools.github.io/text-search.html">
 <link rel="canonical" href="https://ysj-tools.github.io/text-search.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"텍스트 파일 검색기 (폴더 내 문자열 찾기)","url":"https://ysj-tools.github.io/text-search.html","applicationCategory":"UtilitiesApplication","operatingSystem":"All","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"설치 없이 브라우저에서 폴더 안의 텍스트·로그·마크다운 파일 내용을 검색하고 일치 부분을 하이라이트로 확인하는 무료 웹 도구"}
+</script>
 <link rel="stylesheet" href="./style.css">
 <style>
 .tool-wrap{max-width:1040px;margin:44px auto 72px}
@@ -53,8 +56,15 @@
 .lt mark{background:#fde047;color:#111e36;border-radius:3px;padding:0 2px}
 .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
 .guide-box{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
-.guide-box h2{font-size:24px;margin-bottom:14px}
-.guide-box li{color:#374961;font-size:15px;line-height:1.85;margin:8px 0}
+.guide-box h2{font-size:24px;margin:28px 0 14px}
+.guide-box h2:first-child{margin-top:0}
+.guide-box p,.guide-box li{color:#374961;font-size:15px;line-height:1.85;margin:8px 0}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0 22px}
+.ref-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.ref-table th{background:#f4f6fa;color:var(--ink);font-weight:700;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ref-table td{padding:9px 12px;border-bottom:1px solid var(--line);color:#374961}
+.ref-table tr:last-child td{border-bottom:0}
+.ref-table td.mono{font-family:Consolas,"JetBrains Mono",monospace;color:var(--ink);white-space:nowrap}
 @media(max-width:860px){.split{grid-template-columns:1fr}.file-list,.viewer-box{max-height:360px}}
 </style>
 </head><body>
@@ -125,6 +135,25 @@
     <li><strong>한글 인코딩 자동 처리</strong>: 기본값인 <code>자동 (UTF-8 → EUC-KR)</code> 모드는 먼저 엄격한 UTF-8로 읽고, Windows 구형 텍스트 파일처럼 UTF-8 오류가 나면 자동으로 <code>EUC-KR(CP949)</code>로 다시 읽어 한글 깨짐을 줄입니다.</li>
     <li><strong>대용량·바이너리 보호</strong>: 브라우저 멈춤을 막기 위해 파일당 <code>10 MB</code>를 초과하는 파일은 자동으로 건너뛰며, 필요 시 대상 확장자를 좁혀 더 빠르게 검색할 수 있습니다.</li>
   </ul>
+
+  <h2>실무에서 자주 쓰는 정규표현식 검색 예시</h2>
+  <p><strong>정규표현식 사용</strong> 옵션을 체크하면 로그 분석이나 설정 파일 점검 시 여러 패턴을 한 번에 찾을 수 있습니다.</p>
+  <div class="table-scroll"><table class="ref-table">
+    <thead><tr><th>검색 패턴</th><th>찾는 내용</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">ERROR|WARN|FAIL</td><td><code>ERROR</code>, <code>WARN</code>, <code>FAIL</code> 중 하나라도 포함된 줄 찾기</td></tr>
+      <tr><td class="mono">\b\d{1,3}(\.\d{1,3}){3}\b</td><td>로그·설정 파일 안의 IPv4 주소 형식 찾기</td></tr>
+      <tr><td class="mono">2026-12-\d{2}</td><td>특정 연월의 날짜(예: 2026-12-23) 패턴 찾기</td></tr>
+      <tr><td class="mono">timeout|refused|reset</td><td>네트워크 연결 장애 관련 키워드 한 번에 찾기</td></tr>
+      <tr><td class="mono">^\s*interface\s+</td><td>줄 시작 부분의 네트워크 장비 <code>interface</code> 설정 찾기</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>자주 묻는 질문</h2>
+  <details open><summary>폴더를 선택하면 파일이 인터넷으로 업로드되나요?</summary><p>아니요. 브라우저의 로컬 파일 읽기 API만 사용하므로 파일 내용은 사용자의 PC 메모리 안에서만 처리되고 외부 서버로 전송되지 않습니다. 인터넷 연결을 끊어도 페이지가 열려 있으면 그대로 검색됩니다.</p></details>
+  <details><summary>한글이 깨져서 나올 때는 어떻게 하나요?</summary><p>기본 설정인 <code>자동 (UTF-8 → EUC-KR)</code>으로 대부분의 Windows/Linux 텍스트 파일이 정상 표시됩니다. 만약 특정 파일이 깨져 보인다면 인코딩 선택을 <code>EUC-KR (CP949)</code> 또는 <code>UTF-8</code>로 직접 바꿔 다시 검색해 보세요.</p></details>
+  <details><summary>검색 결과가 너무 많을 때 핵심 줄만 볼 수 있나요?</summary><p>검색 옵션에서 <strong>일치하는 줄만 보기</strong>를 체크하면 검색어가 포함된 줄만 줄 번호와 함께 모아 볼 수 있습니다.</p></details>
+  <p style="margin-top:20px">다른 웹 도구 보기: <a href="ip-calc.html">IP 서브넷 계산기 (IPv4 / IPv6) →</a></p>
 </div>
 </div></main>
 <footer><div class="wrap"><div class="row"><b>YSJ-Tools</b><div class="actions"><a href="about.html">사이트 소개와 개인정보 안내</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager/issues/new">오류 제보</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager">소스 코드 ↗</a></div></div><p>Google과 독립적으로 운영하는 오픈소스 프로젝트입니다.</p></div></footer>
