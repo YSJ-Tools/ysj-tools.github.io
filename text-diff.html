@@ -101,6 +101,7 @@
     <button type="button" id="swapBtn" class="btn btn-sub">좌우 바꾸기</button>
     <button type="button" id="clearBtn" class="btn btn-sub">초기화</button>
   </div>
+  <div id="loadErr" class="hidden" style="margin-top:10px;padding:9px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;font-weight:600" role="alert"></div>
 </div>
 
 <div id="resultCard" class="card hidden">
@@ -131,6 +132,8 @@
 
 <script>
 let lastDiffOps = [];
+let lastUsedFallback = false;
+const MAX_LOAD_BYTES = 5 * 1024 * 1024; // 5MB
 
 function decodeBuffer(buffer) {
   const bytes = new Uint8Array(buffer);
@@ -193,6 +196,7 @@ function computeDiff(leftItems, rightItems, ignoreWs, ignoreCase) {
   const M = subB.length;
   const MAX_D = 1500;
   let midOps = null;
+  let usedFallback = false;
 
   if (N === 0) {
     midOps = subRight.map(r => ({ type: "add", left: null, right: r }));
@@ -220,7 +224,7 @@ function computeDiff(leftItems, rightItems, ignoreWs, ignoreCase) {
           y++;
         }
         v[offset + k] = x;
-        if (x >= N && y >= M) {
+        if (x === N && y === M) {
           foundD = d;
           break;
         }
@@ -264,6 +268,7 @@ function computeDiff(leftItems, rightItems, ignoreWs, ignoreCase) {
       midOps = rev;
     } else {
       // Fallback for extremely large completely different files
+      usedFallback = true;
       midOps = [];
       for (const l of subLeft) midOps.push({ type: "del", left: l, right: null });
       for (const r of subRight) midOps.push({ type: "add", left: null, right: r });
@@ -274,6 +279,7 @@ function computeDiff(leftItems, rightItems, ignoreWs, ignoreCase) {
   for (let i = endA + 1, j = endB + 1; i < a.length; i++, j++) {
     ops.push({ type: "eq", left: leftItems[i], right: rightItems[j] });
   }
+  ops.usedFallback = usedFallback;
   return ops;
 }
 
@@ -301,6 +307,12 @@ function renderDiff() {
   pEq.className = "pill pill-eq";
   pEq.textContent = "동일 " + eqs + "줄";
   summaryEl.append(pAdd, pDel, pEq);
+  if (lastUsedFallback) {
+    const pFb = document.createElement("span");
+    pFb.className = "pill pill-del";
+    pFb.textContent = "변경 폭 초과 — 단순 비교 모드";
+    summaryEl.append(pFb);
+  }
 
   if (lastDiffOps.length === 0) {
     const empty = document.createElement("div");
@@ -365,6 +377,7 @@ function runCompare() {
   const leftItems = splitLines(document.getElementById("leftText").value, ignoreEmpty);
   const rightItems = splitLines(document.getElementById("rightText").value, ignoreEmpty);
   lastDiffOps = computeDiff(leftItems, rightItems, ignoreWs, ignoreCase);
+  lastUsedFallback = !!lastDiffOps.usedFallback;
   document.getElementById("resultCard").classList.remove("hidden");
   renderDiff();
 }
@@ -372,8 +385,16 @@ function runCompare() {
 function bindFileLoader(btnId, inputId, targetId) {
   document.getElementById(btnId).addEventListener("click", () => document.getElementById(inputId).click());
   document.getElementById(inputId).addEventListener("change", async e => {
+    const errEl = document.getElementById("loadErr");
+    errEl.classList.add("hidden");
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    if (file.size > MAX_LOAD_BYTES) {
+      errEl.textContent = "파일 크기가 5MB를 초과합니다 (" + (file.size / 1048576).toFixed(2) + " MB). 브라우저 멈춤 방지를 위해 5MB 이하 텍스트 파일만 불러올 수 있습니다.";
+      errEl.classList.remove("hidden");
+      e.target.value = "";
+      return;
+    }
     const buf = await file.arrayBuffer();
     document.getElementById(targetId).value = decodeBuffer(buf);
     e.target.value = "";
@@ -384,6 +405,11 @@ bindFileLoader("loadLeftBtn", "leftFile", "leftText");
 bindFileLoader("loadRightBtn", "rightFile", "rightText");
 
 document.getElementById("compareBtn").addEventListener("click", runCompare);
+["ignoreWs", "ignoreEmpty", "ignoreCase"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => {
+    if (!document.getElementById("resultCard").classList.contains("hidden")) runCompare();
+  });
+});
 document.getElementById("onlyDiff").addEventListener("change", () => {
   if (!document.getElementById("resultCard").classList.contains("hidden")) renderDiff();
 });
