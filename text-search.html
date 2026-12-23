@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>텍스트 파일 검색기 (폴더 내 문자열 찾기) | YSJ-Tools</title>
+<meta name="description" content="설치 없이 브라우저에서 폴더 안의 텍스트·로그·마크다운 파일 내용을 검색하고 일치 부분을 하이라이트로 확인합니다. UTF-8과 EUC-KR 한글 인코딩을 자동 지원합니다.">
+<meta name="google-adsense-account" content="ca-pub-9654879371158615">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YSJ-Tools">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="텍스트 파일 검색기 (폴더 내 문자열 찾기) | YSJ-Tools">
+<meta property="og:description" content="설치 없이 브라우저에서 폴더 안의 텍스트 파일 내용을 검색하고 하이라이트로 확인합니다. 파일은 서버로 전송되지 않습니다.">
+<meta property="og:url" content="https://ysj-tools.github.io/text-search.html">
+<link rel="canonical" href="https://ysj-tools.github.io/text-search.html">
+<link rel="stylesheet" href="./style.css">
+<style>
+.tool-wrap{max-width:1040px;margin:44px auto 72px}
+.tool-wrap h1{font-size:clamp(30px,4vw,42px);margin:14px 0 12px}
+.tool-wrap .intro{max-width:none;margin-bottom:26px;font-size:17px}
+.tool-wrap code{display:inline;padding:2px 6px;border-radius:6px;font-size:13px;white-space:normal}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff;margin-bottom:20px}
+.card h2{font-size:19px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.input,.select{border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+.input{flex:1;min-width:200px}
+.input:focus,.select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(32,78,217,.14)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;white-space:nowrap}
+.btn:hover{background:#153cb5}
+.btn-sub{background:#eef3fa;color:var(--ink)}
+.btn-sub:hover{background:#dfe8f7;color:var(--blue)}
+.opts{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px;color:#374961}
+.opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.meta-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.meta-row .input{font-family:Consolas,monospace;font-size:13px;padding:8px 10px}
+.status{font-size:13px;color:var(--muted);margin-top:10px}
+.err{margin-top:12px;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:14px;font-weight:600}
+.hidden{display:none}
+.split{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+.file-list{border:1px solid var(--line);border-radius:12px;background:#f8fafc;max-height:520px;overflow:auto;list-style:none;margin:0;padding:6px}
+.file-list li button{width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:9px 10px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.file-list li button:hover{background:#edf3ff}
+.file-list li button[aria-current="true"]{background:#dfeafe;color:var(--blue);font-weight:700}
+.file-name{overflow-wrap:anywhere}
+.count-pill{flex-shrink:0;background:#e2e8f0;color:#334155;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.file-list li button[aria-current="true"] .count-pill{background:var(--blue);color:#fff}
+.viewer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.viewer-path{font-family:Consolas,monospace;font-size:13px;color:var(--muted);word-break:break-all}
+.viewer-box{border:1px solid var(--line);border-radius:12px;background:#f8fafc;max-height:520px;overflow:auto;font-family:Consolas,"JetBrains Mono",monospace;font-size:13px;line-height:1.65;padding:10px 0}
+.code-line{display:flex;padding:1px 12px}
+.code-line.hit{background:#fefce8}
+.ln{flex-shrink:0;width:48px;text-align:right;padding-right:12px;color:#94a3b8;user-select:none}
+.lt{white-space:pre-wrap;word-break:break-all;color:var(--ink);flex:1}
+.lt mark{background:#fde047;color:#111e36;border-radius:3px;padding:0 2px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
+.guide-box{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.guide-box h2{font-size:24px;margin-bottom:14px}
+.guide-box li{color:#374961;font-size:15px;line-height:1.85;margin:8px 0}
+@media(max-width:860px){.split{grid-template-columns:1fr}.file-list,.viewer-box{max-height:360px}}
+</style>
+</head><body>
+<header><nav class="wrap"><a class="brand" href="./"><i>Y</i>YSJ-Tools</a><div class="actions"><a href="./#download">다운로드</a><a href="./#tools">웹 도구</a><a href="./#guide">사용 가이드</a><a class="source" href="https://github.com/YSJ-Tools/antigravity-korean-manager">GitHub ↗</a></div></nav></header>
+<main class="wrap"><div class="tool-wrap">
+<a href="./">← YSJ-Tools 홈</a>
+<h1>텍스트 파일 검색기</h1>
+<p class="intro">내 PC 폴더 안의 텍스트·로그·마크다운·설정 파일에서 원하는 문구를 한 번에 찾고 일치 부분을 하이라이트로 확인합니다. <strong>선택한 파일은 서버로 전송되지 않으며 브라우저 안에서만 처리됩니다.</strong></p>
+
+<div class="card">
+  <h2>1. 폴더 또는 파일 선택</h2>
+  <div class="form-row">
+    <button type="button" id="pickDirBtn" class="btn">폴더 선택</button>
+    <button type="button" id="pickFilesBtn" class="btn btn-sub">파일 여러 개 선택</button>
+    <input id="dirInput" type="file" webkitdirectory multiple class="hidden">
+    <input id="filesInput" type="file" multiple class="hidden">
+  </div>
+  <div id="pickStatus" class="status">선택된 파일이 없습니다.</div>
+
+  <div class="meta-row">
+    <label for="extInput" style="font-size:13px;color:var(--muted);font-weight:600">대상 확장자</label>
+    <input id="extInput" class="input" value=".txt, .log, .md, .csv, .json, .xml, .ini, .cfg, .conf" placeholder="예: .txt, .log, .md (비우면 모든 파일)">
+    <label for="encSelect" style="font-size:13px;color:var(--muted);font-weight:600">인코딩</label>
+    <select id="encSelect" class="select">
+      <option value="auto" selected>자동 (UTF-8 → EUC-KR)</option>
+      <option value="utf-8">UTF-8</option>
+      <option value="euc-kr">EUC-KR (CP949)</option>
+    </select>
+  </div>
+</div>
+
+<div class="card">
+  <h2>2. 검색어 입력</h2>
+  <div class="form-row">
+    <input id="queryInput" class="input" placeholder="찾을 문자열 또는 정규표현식 입력" autocomplete="off">
+    <button type="button" id="searchBtn" class="btn">검색</button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="caseOpt"> 대소문자 구분</label>
+    <label><input type="checkbox" id="regexOpt"> 정규표현식 사용</label>
+    <label><input type="checkbox" id="onlyHitsOpt"> 일치하는 줄만 보기</label>
+  </div>
+  <div id="err" class="err hidden" role="alert"></div>
+  <div id="searchStatus" class="status">폴더를 선택하고 검색어를 입력해 주세요.</div>
+</div>
+
+<div id="resultSection" class="card hidden">
+  <h2>검색 결과</h2>
+  <div class="split">
+    <div>
+      <div class="status" style="margin:0 0 8px">파일 목록 (클릭하면 내용 표시)</div>
+      <ul id="fileList" class="file-list"></ul>
+    </div>
+    <div>
+      <div class="viewer-head">
+        <span id="viewerPath" class="viewer-path">왼쪽에서 파일을 선택하세요.</span>
+        <span id="viewerInfo" class="status" style="margin:0"></span>
+      </div>
+      <div id="viewerBox" class="viewer-box"><div class="empty">왼쪽 파일 목록에서 항목을 선택하면 일치하는 위치가 하이라이트로 표시됩니다.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="guide-box">
+  <h2>사용 안내</h2>
+  <ul>
+    <li><strong>개인정보 및 파일 보안</strong>: 모든 파일 읽기와 문자열 검색은 사용자 브라우저의 로컬 메모리에서만 실행됩니다. 파일 내용이나 경로가 외부 서버로 전송되지 않습니다.</li>
+    <li><strong>한글 인코딩 자동 처리</strong>: 기본값인 <code>자동 (UTF-8 → EUC-KR)</code> 모드는 먼저 엄격한 UTF-8로 읽고, Windows 구형 텍스트 파일처럼 UTF-8 오류가 나면 자동으로 <code>EUC-KR(CP949)</code>로 다시 읽어 한글 깨짐을 줄입니다.</li>
+    <li><strong>대용량·바이너리 보호</strong>: 브라우저 멈춤을 막기 위해 파일당 <code>10 MB</code>를 초과하는 파일은 자동으로 건너뛰며, 필요 시 대상 확장자를 좁혀 더 빠르게 검색할 수 있습니다.</li>
+  </ul>
+</div>
+</div></main>
+<footer><div class="wrap"><div class="row"><b>YSJ-Tools</b><div class="actions"><a href="about.html">사이트 소개와 개인정보 안내</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager/issues/new">오류 제보</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager">소스 코드 ↗</a></div></div><p>Google과 독립적으로 운영하는 오픈소스 프로젝트입니다.</p></div></footer>
+
+<script>
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10MB
+let loadedFiles = [];
+let lastResults = [];
+let lastMatcher = null;
+let selectedIndex = -1;
+
+function parseExtensions(str) {
+  const items = String(str || "")
+    .split(/[,\s]+/)
+    .map(s => s.trim().toLowerCase())
+    .filter(Boolean)
+    .map(s => (s.startsWith(".") ? s : "." + s));
+  return new Set(items);
+}
+
+function matchesExt(fileName, extSet) {
+  if (extSet.size === 0) return true;
+  const lower = String(fileName || "").toLowerCase();
+  for (const ext of extSet) {
+    if (lower.endsWith(ext)) return true;
+  }
+  return false;
+}
+
+function decodeBuffer(buffer, mode) {
+  const bytes = new Uint8Array(buffer);
+  if (mode === "utf-8") {
+    return { text: new TextDecoder("utf-8").decode(bytes), encoding: "UTF-8" };
+  }
+  if (mode === "euc-kr") {
+    return { text: new TextDecoder("euc-kr").decode(bytes), encoding: "EUC-KR" };
+  }
+  try {
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), encoding: "UTF-8" };
+  } catch (_) {
+    try {
+      return { text: new TextDecoder("euc-kr").decode(bytes), encoding: "EUC-KR" };
+    } catch (_) {
+      return { text: new TextDecoder("utf-8").decode(bytes), encoding: "UTF-8" };
+    }
+  }
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildMatcher(query, caseSensitive, useRegex) {
+  const flags = caseSensitive ? "g" : "gi";
+  const pattern = useRegex ? query : escapeRegExp(query);
+  return new RegExp(pattern, flags);
+}
+
+function findMatchesInLine(line, baseRegex) {
+  const re = new RegExp(baseRegex.source, baseRegex.flags);
+  const ranges = [];
+  let m;
+  while ((m = re.exec(line)) !== null) {
+    if (m[0].length === 0) {
+      re.lastIndex++;
+      if (re.lastIndex > line.length) break;
+      continue;
+    }
+    ranges.push([m.index, m.index + m[0].length]);
+  }
+  return ranges;
+}
+
+function searchInText(text, baseRegex) {
+  const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+  let totalHits = 0;
+  const hitLines = new Map();
+  for (let i = 0; i < lines.length; i++) {
+    const ranges = findMatchesInLine(lines[i], baseRegex);
+    if (ranges.length > 0) {
+      totalHits += ranges.length;
+      hitLines.set(i, ranges);
+    }
+  }
+  return { lines, totalHits, hitLines };
+}
+
+function showErr(msg) {
+  const el = document.getElementById("err");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+function clearErr() {
+  document.getElementById("err").classList.add("hidden");
+}
+
+function setSelectedFiles(fileList) {
+  loadedFiles = Array.from(fileList || []);
+  const status = document.getElementById("pickStatus");
+  if (loadedFiles.length === 0) {
+    status.textContent = "선택된 파일이 없습니다.";
+  } else {
+    status.textContent = "총 " + loadedFiles.length.toLocaleString("en-US") + "개 파일이 준비되었습니다.";
+  }
+}
+
+function renderFileList() {
+  const ul = document.getElementById("fileList");
+  ul.textContent = "";
+  if (lastResults.length === 0) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "일치하는 파일이 없습니다.";
+    ul.appendChild(li);
+    return;
+  }
+  lastResults.forEach((item, idx) => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-current", idx === selectedIndex ? "true" : "false");
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "file-name";
+    nameSpan.textContent = item.path;
+    const countSpan = document.createElement("span");
+    countSpan.className = "count-pill";
+    countSpan.textContent = item.totalHits + "건";
+    btn.append(nameSpan, countSpan);
+    btn.addEventListener("click", () => selectFile(idx));
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+
+function appendHighlightedText(parent, line, ranges) {
+  if (!ranges || ranges.length === 0) {
+    parent.appendChild(document.createTextNode(line));
+    return;
+  }
+  let pos = 0;
+  for (const [start, end] of ranges) {
+    if (start > pos) parent.appendChild(document.createTextNode(line.slice(pos, start)));
+    const mark = document.createElement("mark");
+    mark.textContent = line.slice(start, end);
+    parent.appendChild(mark);
+    pos = end;
+  }
+  if (pos < line.length) parent.appendChild(document.createTextNode(line.slice(pos)));
+}
+
+function selectFile(idx) {
+  selectedIndex = idx;
+  renderFileList();
+  const item = lastResults[idx];
+  const viewerPath = document.getElementById("viewerPath");
+  const viewerInfo = document.getElementById("viewerInfo");
+  const box = document.getElementById("viewerBox");
+  box.textContent = "";
+  if (!item) return;
+
+  const onlyHits = document.getElementById("onlyHitsOpt").checked;
+  viewerPath.textContent = item.path;
+  viewerInfo.textContent = item.encoding + " · " + item.totalHits + "건 일치 · " + item.lines.length + "줄";
+
+  const frag = document.createDocumentFragment();
+  let rendered = 0;
+  const MAX_RENDER_LINES = 5000;
+  for (let i = 0; i < item.lines.length; i++) {
+    const ranges = item.hitLines.get(i);
+    if (onlyHits && !ranges) continue;
+    if (rendered >= MAX_RENDER_LINES) {
+      const note = document.createElement("div");
+      note.className = "empty";
+      note.textContent = "표시 제한(" + MAX_RENDER_LINES + "줄)을 초과한 나머지 줄은 생략되었습니다. '일치하는 줄만 보기'를 켜면 모든 일치 줄을 확인할 수 있습니다.";
+      frag.appendChild(note);
+      break;
+    }
+    const row = document.createElement("div");
+    row.className = ranges ? "code-line hit" : "code-line";
+    const ln = document.createElement("span");
+    ln.className = "ln";
+    ln.textContent = String(i + 1);
+    const lt = document.createElement("span");
+    lt.className = "lt";
+    appendHighlightedText(lt, item.lines[i], ranges);
+    row.append(ln, lt);
+    frag.appendChild(row);
+    rendered++;
+  }
+  box.appendChild(frag);
+}
+
+async function runSearch() {
+  clearErr();
+  const query = document.getElementById("queryInput").value;
+  if (loadedFiles.length === 0) { showErr("먼저 폴더 또는 파일을 선택하세요."); return; }
+  if (!query) { showErr("검색어를 입력하세요."); return; }
+
+  const caseSensitive = document.getElementById("caseOpt").checked;
+  const useRegex = document.getElementById("regexOpt").checked;
+  const encMode = document.getElementById("encSelect").value;
+  const extSet = parseExtensions(document.getElementById("extInput").value);
+
+  let matcher;
+  try {
+    matcher = buildMatcher(query, caseSensitive, useRegex);
+  } catch (e) {
+    showErr("정규표현식 문법이 올바르지 않습니다: " + e.message);
+    return;
+  }
+
+  lastMatcher = matcher;
+  lastResults = [];
+  selectedIndex = -1;
+
+  const status = document.getElementById("searchStatus");
+  status.textContent = "검색 중...";
+
+  let scanned = 0;
+  let skippedLarge = 0;
+  let totalMatches = 0;
+
+  for (const file of loadedFiles) {
+    const relPath = file.webkitRelativePath || file.name;
+    if (!matchesExt(file.name, extSet)) continue;
+    if (file.size > MAX_FILE_BYTES) { skippedLarge++; continue; }
+    scanned++;
+    try {
+      const buf = await file.arrayBuffer();
+      const { text, encoding } = decodeBuffer(buf, encMode);
+      const { lines, totalHits, hitLines } = searchInText(text, matcher);
+      if (totalHits > 0) {
+        totalMatches += totalHits;
+        lastResults.push({ path: relPath, encoding, lines, totalHits, hitLines });
+      }
+    } catch (_) {
+      // skip unreadable file
+    }
+  }
+
+  lastResults.sort((a, b) => b.totalHits - a.totalHits || a.path.localeCompare(b.path));
+  let msg = "검색 완료: " + scanned.toLocaleString("en-US") + "개 파일 검사 → " + lastResults.length.toLocaleString("en-US") + "개 파일에서 " + totalMatches.toLocaleString("en-US") + "건 발견";
+  if (skippedLarge > 0) msg += " (10MB 초과 " + skippedLarge + "개 제외)";
+  status.textContent = msg;
+
+  document.getElementById("resultSection").classList.remove("hidden");
+  document.getElementById("viewerPath").textContent = "왼쪽에서 파일을 선택하세요.";
+  document.getElementById("viewerInfo").textContent = "";
+  const box = document.getElementById("viewerBox");
+  box.textContent = "";
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  empty.textContent = lastResults.length > 0 ? "왼쪽 파일 목록에서 항목을 클릭하세요." : "검색어와 일치하는 내용이 없습니다.";
+  box.appendChild(empty);
+
+  renderFileList();
+  if (lastResults.length > 0) selectFile(0);
+}
+
+document.getElementById("pickDirBtn").addEventListener("click", () => document.getElementById("dirInput").click());
+document.getElementById("pickFilesBtn").addEventListener("click", () => document.getElementById("filesInput").click());
+document.getElementById("dirInput").addEventListener("change", e => setSelectedFiles(e.target.files));
+document.getElementById("filesInput").addEventListener("change", e => setSelectedFiles(e.target.files));
+document.getElementById("searchBtn").addEventListener("click", runSearch);
+document.getElementById("queryInput").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
+document.getElementById("onlyHitsOpt").addEventListener("change", () => { if (selectedIndex >= 0) selectFile(selectedIndex); });
+</script>
+</body></html>
