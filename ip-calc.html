@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP 서브넷 계산기 (IPv4 / IPv6) | YSJ-Tools</title>
+<meta name="description" content="IPv4·IPv6 주소와 CIDR 프리픽스로 네트워크 범위, 서브넷 마스크, 브로드캐스트, 사용 가능 IP와 특정 IP 포함 여부를 브라우저에서 바로 계산합니다.">
+<meta name="google-adsense-account" content="ca-pub-9654879371158615">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YSJ-Tools">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="IP 서브넷 계산기 (IPv4 / IPv6) | YSJ-Tools">
+<meta property="og:description" content="IPv4·IPv6 주소와 CIDR 프리픽스로 네트워크 범위, 서브넷 마스크, 사용 가능 IP와 포함 여부를 바로 계산합니다.">
+<meta property="og:url" content="https://ysj-tools.github.io/ip-calc.html">
+<link rel="canonical" href="https://ysj-tools.github.io/ip-calc.html">
+<link rel="stylesheet" href="./style.css">
+<style>
+.tool-wrap{max-width:860px;margin:48px auto 72px}
+.tool-wrap code{display:inline;padding:2px 6px;border-radius:6px;font-size:13px;white-space:normal}
+.tool-wrap h1{font-size:clamp(30px,4vw,42px);margin:14px 0 12px}
+.tool-wrap .intro{max-width:none;margin-bottom:28px;font-size:17px}
+.card{border:1px solid var(--line);border-radius:16px;padding:24px;background:#fff;margin-bottom:20px}
+.card h2{font-size:20px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap}
+.input{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px 13px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+.input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(32,78,217,.14)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+.btn:hover{background:#153cb5}
+.btn-full{width:100%;margin-top:12px}
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.samples span{font-size:13px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:#f7faff;color:var(--ink);border-radius:999px;padding:4px 11px;font:13px Consolas,monospace;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.err{margin-top:12px;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:14px;font-weight:600}
+.hidden{display:none}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.badge-info{background:#edf3ff;color:var(--blue)}
+.badge-ok{background:#dcfce7;color:#166534}
+.badge-no{background:#fee2e2;color:#991b1b}
+.res-table{width:100%;border-collapse:collapse;font-size:15px}
+.res-table tr{border-bottom:1px solid var(--line)}
+.res-table tr:last-child{border-bottom:0}
+.res-table th{text-align:left;padding:10px 14px 10px 0;color:var(--muted);font-weight:600;white-space:nowrap;vertical-align:top;width:190px}
+.res-table td{padding:10px 0;font-family:Consolas,"JetBrains Mono",monospace;font-size:14px;color:var(--ink);word-break:break-all}
+.mono-box{font-family:Consolas,"JetBrains Mono",monospace;font-size:14px;background:#f4f6fa;border:1px solid var(--line);border-radius:10px;padding:14px;max-height:300px;overflow:auto;white-space:pre;line-height:1.65;color:var(--ink)}
+.search-out{margin-top:12px;font-size:14px;min-height:22px}
+.search-out .mono{font-family:Consolas,"JetBrains Mono",monospace;font-weight:600}
+.guide-box{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.guide-box h2{font-size:24px;margin-bottom:14px}
+.guide-box p,.guide-box li{color:#374961;font-size:15px;line-height:1.85;margin:8px 0}
+@media(max-width:640px){.tool-wrap{margin:28px auto 48px}.card{padding:18px}.res-table th{width:auto;display:block;padding:10px 0 2px}.res-table td{display:block;padding:0 0 10px}}
+</style>
+</head><body>
+<header><nav class="wrap"><a class="brand" href="./"><i>Y</i>YSJ-Tools</a><div class="actions"><a href="./#download">다운로드</a><a href="./#tools">웹 도구</a><a href="./#guide">사용 가이드</a><a class="source" href="https://github.com/YSJ-Tools/antigravity-korean-manager">GitHub ↗</a></div></nav></header>
+<main class="wrap"><div class="tool-wrap">
+<a href="./">← YSJ-Tools 홈</a>
+<h1>IP 서브넷 계산기 (IPv4 / IPv6)</h1>
+<p class="intro">IPv4 또는 IPv6 주소와 프리픽스를 입력하면 네트워크 범위, 서브넷 마스크, 브로드캐스트, 사용 가능 IP 목록, 특정 IP 포함 여부를 브라우저에서 바로 계산합니다. 입력한 데이터는 서버로 전송되지 않습니다.</p>
+
+<div class="card">
+  <h2>주소 입력</h2>
+  <div class="form-row">
+    <input id="addr" class="input" placeholder="IP 주소 또는 CIDR (예: 192.168.1.10/24 또는 2001:db8::1)" style="flex:2;min-width:220px" autocomplete="off">
+    <input id="prefix" class="input" placeholder="프리픽스 (예: 24 또는 64)" style="flex:1;min-width:130px" inputmode="numeric" autocomplete="off">
+  </div>
+  <p class="hint">주소란에 <code>192.168.1.0/24</code>, <code>2001:db8::/64</code>처럼 CIDR 표기를 그대로 입력해도 됩니다.</p>
+  <div class="samples">
+    <span>예시:</span>
+    <button type="button" class="chip" data-sample="192.168.1.10/24">192.168.1.10/24</button>
+    <button type="button" class="chip" data-sample="10.0.0.1/16">10.0.0.1/16</button>
+    <button type="button" class="chip" data-sample="172.16.0.0/31">172.16.0.0/31</button>
+    <button type="button" class="chip" data-sample="2001:db8::1/64">2001:db8::1/64</button>
+  </div>
+  <button type="button" id="calcBtn" class="btn btn-full">계산하기</button>
+  <div id="err" class="err hidden" role="alert"></div>
+</div>
+
+<div id="result" class="hidden">
+  <div class="card">
+    <h2>계산 결과 <span id="familyBadge" class="badge badge-info"></span></h2>
+    <table class="res-table"><tbody id="resTable"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>IP 검색 (서브넷 포함 여부)</h2>
+    <div class="form-row">
+      <input id="searchIp" class="input" placeholder="포함 여부를 확인할 IP 주소 입력" style="flex:1;min-width:220px" autocomplete="off">
+      <button type="button" id="searchBtn" class="btn">검색</button>
+    </div>
+    <div id="searchResult" class="search-out" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>서브넷에 포함되는 IP 목록</h2>
+    <p id="listInfo" class="hint" style="margin:0 0 10px"></p>
+    <div id="ipList" class="mono-box"></div>
+  </div>
+</div>
+
+<div class="guide-box">
+  <h2>사용 안내</h2>
+  <ul>
+    <li><strong>IPv4 · IPv6 자동 판별</strong>: 점(<code>.</code>)이 포함된 주소는 IPv4, 콜론(<code>:</code>)이 포함된 주소는 IPv6로 자동 인식합니다. IPv4-mapped IPv6(예: <code>::ffff:192.0.2.1</code>)도 지원합니다.</li>
+    <li><strong>특수 프리픽스 처리</strong>: IPv4 <code>/31</code>은 RFC 3021 점대점 링크 기준으로 2개 모두 사용 가능으로 계산하고, <code>/32</code>는 단일 호스트 1개로 계산합니다. IPv6 <code>/127</code>은 RFC 6164 기준으로 2개, <code>/128</code>은 1개로 계산합니다.</li>
+    <li><strong>대규모 대역 표시</strong>: 주소가 4,096개를 초과하는 서브넷은 브라우저 성능 보호를 위해 처음 16개와 마지막 16개만 표시합니다. 특정 IP 포함 여부는 위 검색 기능으로 정확히 확인할 수 있습니다.</li>
+  </ul>
+</div>
+</div></main>
+<footer><div class="wrap"><div class="row"><b>YSJ-Tools</b><div class="actions"><a href="about.html">사이트 소개와 개인정보 안내</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager/issues/new">오류 제보</a><a href="https://github.com/YSJ-Tools/antigravity-korean-manager">소스 코드 ↗</a></div></div><p>Google과 독립적으로 운영하는 오픈소스 프로젝트입니다.</p></div></footer>
+
+<script>
+const ALL128 = (1n << 128n) - 1n;
+const ALL32 = 0xFFFFFFFF;
+
+function formatNumber(n) {
+  return typeof n === "bigint" ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") : n.toLocaleString("en-US");
+}
+
+function parseIPv6(str) {
+  str = String(str || "").trim().split("%")[0];
+  if (!str) return null;
+  if (str.includes(".")) {
+    const idx = str.lastIndexOf(":");
+    if (idx < 0) return null;
+    const v4 = str.slice(idx + 1);
+    const v4parts = v4.split(".");
+    if (v4parts.length !== 4) return null;
+    let v4num = 0n;
+    for (const part of v4parts) {
+      if (!/^\d{1,3}$/.test(part)) return null;
+      const n = Number(part);
+      if (n < 0 || n > 255) return null;
+      v4num = (v4num << 8n) + BigInt(n);
+    }
+    const hi = (v4num >> 16n) & 0xffffn;
+    const lo = v4num & 0xffffn;
+    str = str.slice(0, idx + 1) + hi.toString(16) + ":" + lo.toString(16);
+  }
+  const halves = str.split("::");
+  if (halves.length > 2) return null;
+  let left = halves[0] ? halves[0].split(":") : [];
+  let right = (halves.length === 2 && halves[1]) ? halves[1].split(":") : [];
+  if (halves.length === 1) {
+    if (left.length !== 8) return null;
+  } else {
+    const missing = 8 - left.length - right.length;
+    if (missing < 1) return null;
+    left = left.concat(Array(missing).fill("0"), right);
+  }
+  if (left.length !== 8) return null;
+  let val = 0n;
+  for (const g of left) {
+    if (!/^[0-9a-fA-F]{1,4}$/.test(g)) return null;
+    val = (val << 16n) + BigInt("0x" + g);
+  }
+  return val;
+}
+
+function formatFull6(val) {
+  const groups = [];
+  let v = val;
+  for (let i = 0; i < 8; i++) {
+    groups.unshift((v & 0xffffn).toString(16).padStart(4, "0"));
+    v >>= 16n;
+  }
+  return groups.join(":");
+}
+
+function formatComp6(val) {
+  const groups = formatFull6(val).split(":").map(g => {
+    const t = g.replace(/^0+/, "");
+    return t === "" ? "0" : t;
+  });
+  let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
+  for (let i = 0; i <= 8; i++) {
+    if (i < 8 && groups[i] === "0") {
+      if (curStart === -1) curStart = i;
+      curLen++;
+    } else {
+      if (curLen > bestLen && curLen >= 2) {
+        bestLen = curLen;
+        bestStart = curStart;
+      }
+      curStart = -1;
+      curLen = 0;
+    }
+  }
+  if (bestLen < 2) return groups.join(":");
+  const left = groups.slice(0, bestStart);
+  const right = groups.slice(bestStart + bestLen);
+  if (left.length === 0 && right.length === 0) return "::";
+  if (left.length === 0) return "::" + right.join(":");
+  if (right.length === 0) return left.join(":") + "::";
+  return left.join(":") + "::" + right.join(":");
+}
+
+function parseIPv4(str) {
+  str = String(str || "").trim();
+  const parts = str.split(".");
+  if (parts.length !== 4) return null;
+  let val = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const n = Number(part);
+    if (n < 0 || n > 255) return null;
+    val = (val << 8) + n;
+  }
+  return val >>> 0;
+}
+
+function formatIPv4(num) {
+  return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join(".");
+}
+
+let currentFamily = null;
+let currentNetwork4 = null, currentLast4 = null, currentTotal4 = null;
+let currentNetwork6 = null, currentLast6 = null, currentTotal6 = null;
+
+function detectFamily(str) {
+  str = String(str || "").trim();
+  if (str.includes(":")) return "6";
+  if (str.includes(".")) return "4";
+  return null;
+}
+
+function showErr(msg) {
+  const e = document.getElementById("err");
+  e.textContent = msg;
+  e.classList.remove("hidden");
+}
+
+function renderRows(rows) {
+  const tbody = document.getElementById("resTable");
+  tbody.textContent = "";
+  for (const [k, v] of rows) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    const td = document.createElement("td");
+    th.textContent = k;
+    td.textContent = v;
+    tr.append(th, td);
+    tbody.appendChild(tr);
+  }
+}
+
+function calculate() {
+  const errEl = document.getElementById("err");
+  errEl.classList.add("hidden");
+  const addrInput = document.getElementById("addr");
+  const prefixInput = document.getElementById("prefix");
+  let addrStr = addrInput.value.trim();
+  let pRaw = prefixInput.value.trim();
+
+  if (!addrStr) { showErr("IP 주소를 입력하세요."); return; }
+
+  if (addrStr.includes("/")) {
+    const parts = addrStr.split("/");
+    if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) {
+      showErr("CIDR 형식이 올바르지 않습니다. (예: 192.168.1.0/24)");
+      return;
+    }
+    addrStr = parts[0].trim();
+    pRaw = parts[1].trim();
+    prefixInput.value = pRaw;
+  }
+
+  let fam = detectFamily(addrStr);
+  if (!fam) {
+    if (parseIPv4(addrStr) !== null) fam = "4";
+    else if (parseIPv6(addrStr) !== null) fam = "6";
+  }
+  if (!fam) { showErr("IP 주소 형식을 인식할 수 없습니다."); return; }
+  if (!pRaw || !/^\d+$/.test(pRaw)) {
+    showErr(fam === "4" ? "IPv4 프리픽스를 입력하세요. (0~32 정수)" : "IPv6 프리픽스를 입력하세요. (0~128 정수)");
+    return;
+  }
+
+  if (fam === "4") calculate4(addrStr, pRaw);
+  else calculate6(addrStr, pRaw);
+}
+
+function calculate4(addrStr, pRaw) {
+  const ip = parseIPv4(addrStr);
+  const p = Number(pRaw);
+  if (ip === null) { showErr("IPv4 주소 형식이 올바르지 않습니다."); return; }
+  if (!Number.isInteger(p) || p < 0 || p > 32) { showErr("IPv4 프리픽스는 0~32 사이의 정수여야 합니다."); return; }
+
+  const mask = p === 0 ? 0 : (ALL32 << (32 - p)) >>> 0;
+  const network = (ip & mask) >>> 0;
+  const broadcast = (network | (~mask >>> 0)) >>> 0;
+  const total = 2 ** (32 - p);
+  let firstUsable, lastUsable, usableText;
+  if (p === 32) {
+    firstUsable = network; lastUsable = network;
+    usableText = "1 개 (단일 호스트)";
+  } else if (p === 31) {
+    firstUsable = network; lastUsable = broadcast;
+    usableText = "2 개 (RFC 3021 점대점 링크)";
+  } else {
+    firstUsable = (network + 1) >>> 0; lastUsable = (broadcast - 1) >>> 0;
+    usableText = formatNumber(total - 2) + " 개";
+  }
+
+  currentFamily = "4";
+  currentNetwork4 = network; currentLast4 = broadcast; currentTotal4 = total;
+
+  renderRows([
+    ["IP 버전", "IPv4"],
+    ["네트워크 주소", formatIPv4(network) + "/" + p],
+    ["서브넷 마스크", formatIPv4(mask)],
+    ["와일드카드 마스크", formatIPv4((~mask) >>> 0)],
+    ["브로드캐스트", formatIPv4(broadcast)],
+    ["첫 사용 가능 IP", formatIPv4(firstUsable)],
+    ["마지막 사용 가능 IP", formatIPv4(lastUsable)],
+    ["전체 주소 범위", formatIPv4(network) + "  ~  " + formatIPv4(broadcast)],
+    ["총 주소 수", formatNumber(total) + " 개 (2^" + (32 - p) + ")"],
+    ["사용 가능 수", usableText],
+  ]);
+
+  document.getElementById("familyBadge").textContent = "IPv4";
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("searchResult").textContent = "";
+  renderIpList4(network, total);
+}
+
+function calculate6(addrStr, pRaw) {
+  const ip = parseIPv6(addrStr);
+  const p = Number(pRaw);
+  if (ip === null) { showErr("IPv6 주소 형식이 올바르지 않습니다."); return; }
+  if (!Number.isInteger(p) || p < 0 || p > 128) { showErr("IPv6 프리픽스는 0~128 사이의 정수여야 합니다."); return; }
+
+  const maskFinal = p === 0 ? 0n : (ALL128 << (128n - BigInt(p))) & ALL128;
+  const network = ip & maskFinal;
+  const hostMask = p === 128 ? 0n : ((1n << (128n - BigInt(p))) - 1n);
+  const last = network | hostMask;
+  const total = 1n << (128n - BigInt(p));
+
+  let usableText;
+  if (p === 128) usableText = "1 개 (단일 호스트)";
+  else if (p === 127) usableText = "2 개 (RFC 6164 점대점 링크)";
+  else usableText = formatNumber(total - 1n) + " 개 (Subnet-Router Anycast 1개 예약)";
+
+  currentFamily = "6";
+  currentNetwork6 = network; currentLast6 = last; currentTotal6 = total;
+
+  renderRows([
+    ["IP 버전", "IPv6"],
+    ["네트워크 주소", formatComp6(network) + "/" + p + "  (" + formatFull6(network) + ")"],
+    ["프리픽스", "/" + p],
+    ["서브넷 마스크 (128비트)", formatFull6(maskFinal)],
+    ["시작 주소 (첫 IP)", formatComp6(network)],
+    ["끝 주소 (마지막 IP)", formatComp6(last)],
+    ["전체 주소 범위", formatComp6(network) + "  ~  " + formatComp6(last)],
+    ["총 주소 수", formatNumber(total) + " 개 (2^" + (128 - p) + ")"],
+    ["사용 가능 수", usableText],
+  ]);
+
+  document.getElementById("familyBadge").textContent = "IPv6";
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("searchResult").textContent = "";
+  renderIpList6(network, total);
+}
+
+function renderIpList4(network, total) {
+  const info = document.getElementById("listInfo");
+  const box = document.getElementById("ipList");
+  const THRESH = 4096;
+  if (total <= THRESH) {
+    info.textContent = "총 " + formatNumber(total) + "개의 주소를 모두 표시합니다.";
+    const lines = [];
+    for (let i = 0; i < total; i++) lines.push(formatIPv4((network + i) >>> 0));
+    box.textContent = lines.join("\n");
+  } else {
+    info.textContent = "주소 수가 " + formatNumber(total) + "개로 많아 처음 16개와 마지막 16개만 표시합니다. 특정 IP는 위의 검색 기능을 사용하세요.";
+    const lines = [];
+    for (let i = 0; i < 16; i++) lines.push(formatIPv4((network + i) >>> 0));
+    lines.push("...");
+    for (let i = total - 16; i < total; i++) lines.push(formatIPv4((network + i) >>> 0));
+    box.textContent = lines.join("\n");
+  }
+}
+
+function renderIpList6(network, total) {
+  const info = document.getElementById("listInfo");
+  const box = document.getElementById("ipList");
+  const THRESH = 4096n;
+  if (total <= THRESH) {
+    info.textContent = "총 " + formatNumber(total) + "개의 주소를 모두 표시합니다.";
+    const lines = [];
+    for (let i = 0n; i < total; i++) lines.push(formatComp6(network + i));
+    box.textContent = lines.join("\n");
+  } else {
+    info.textContent = "주소 수가 " + formatNumber(total) + "개로 많아 처음 16개와 마지막 16개만 표시합니다. 특정 IP는 위의 검색 기능을 사용하세요.";
+    const lines = [];
+    for (let i = 0n; i < 16n; i++) lines.push(formatComp6(network + i));
+    lines.push("...");
+    for (let i = total - 16n; i < total; i++) lines.push(formatComp6(network + i));
+    box.textContent = lines.join("\n");
+  }
+}
+
+function setSearchMessage(badgeClass, badgeText, ipText, tailText) {
+  const out = document.getElementById("searchResult");
+  out.textContent = "";
+  const badge = document.createElement("span");
+  badge.className = "badge " + badgeClass;
+  badge.textContent = badgeText;
+  out.appendChild(badge);
+  if (ipText) {
+    out.append(" ");
+    const span = document.createElement("span");
+    span.className = "mono";
+    span.textContent = ipText;
+    out.appendChild(span);
+  }
+  if (tailText) out.append(" " + tailText);
+}
+
+function searchIp() {
+  const q = document.getElementById("searchIp").value.trim();
+  if (currentFamily === null) { setSearchMessage("badge-no", "안내", "", "먼저 계산을 실행하세요."); return; }
+  if (currentFamily === "4") {
+    const ip = parseIPv4(q);
+    if (ip === null) { setSearchMessage("badge-no", "형식 오류", "", "IPv4 주소 형식이 올바르지 않습니다."); return; }
+    if (ip >= currentNetwork4 && ip <= currentLast4) {
+      const offset = ip - currentNetwork4;
+      setSearchMessage("badge-ok", "포함됨", formatIPv4(ip), "은(는) 이 서브넷에 속합니다. (오프셋: " + formatNumber(offset) + " / " + formatNumber(currentTotal4) + ")");
+    } else {
+      setSearchMessage("badge-no", "포함되지 않음", formatIPv4(ip), "은(는) 이 서브넷 범위 밖입니다.");
+    }
+  } else {
+    const ip = parseIPv6(q);
+    if (ip === null) { setSearchMessage("badge-no", "형식 오류", "", "IPv6 주소 형식이 올바르지 않습니다."); return; }
+    if (ip >= currentNetwork6 && ip <= currentLast6) {
+      const offset = ip - currentNetwork6;
+      setSearchMessage("badge-ok", "포함됨", formatComp6(ip), "은(는) 이 서브넷에 속합니다. (오프셋: " + formatNumber(offset) + " / " + formatNumber(currentTotal6) + ")");
+    } else {
+      setSearchMessage("badge-no", "포함되지 않음", formatComp6(ip), "은(는) 이 서브넷 범위 밖입니다.");
+    }
+  }
+}
+
+document.getElementById("calcBtn").addEventListener("click", calculate);
+document.getElementById("searchBtn").addEventListener("click", searchIp);
+document.getElementById("addr").addEventListener("keydown", e => { if (e.key === "Enter") calculate(); });
+document.getElementById("prefix").addEventListener("keydown", e => { if (e.key === "Enter") calculate(); });
+document.getElementById("searchIp").addEventListener("keydown", e => { if (e.key === "Enter") searchIp(); });
+document.querySelectorAll("[data-sample]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById("addr").value = btn.dataset.sample;
+    document.getElementById("prefix").value = "";
+    calculate();
+  });
+});
+</script>
+</body></html>
