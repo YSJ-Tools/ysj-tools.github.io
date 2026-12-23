@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ysj-tools.github.io/sitemap.xml
