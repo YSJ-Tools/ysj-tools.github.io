@@ -2,14 +2,14 @@
 <html lang="ko"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>단위·데이터 속도 환산기 (평·㎡·Mbps·GB 변환) | YSJ-Tools</title>
-<meta name="description" content="길이·무게·넓이(평↔㎡)·온도부터 데이터 용량(GB↔GiB)과 네트워크 속도(Mbps↔MB/s)까지 브라우저에서 바로 정확하게 환산합니다.">
+<title>단위·데이터 속도 환산기 (평·㎡·리터·Mbps·GB 변환) | YSJ-Tools</title>
+<meta name="description" content="길이·무게·넓이(평↔㎡)·부피(리터·mL·갤런)·온도부터 데이터 용량(GB↔GiB)과 네트워크 속도(Mbps↔MB/s)까지 브라우저에서 바로 정확하게 환산합니다.">
 <meta name="google-adsense-account" content="ca-pub-9654879371158615">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="YSJ-Tools">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="단위·데이터 속도 환산기 (평·㎡·Mbps·GB 변환) | YSJ-Tools">
-<meta property="og:description" content="길이·무게·넓이(평↔㎡)·온도·데이터 용량(SI/IEC)·네트워크 속도(Mbps↔MB/s)를 한 번에 변환하는 무료 웹 도구입니다.">
+<meta property="og:title" content="단위·데이터 속도 환산기 (평·㎡·리터·Mbps·GB 변환) | YSJ-Tools">
+<meta property="og:description" content="길이·무게·넓이(평↔㎡)·부피(L·mL·갤런)·온도·데이터 용량(SI/IEC)·네트워크 속도(Mbps↔MB/s)를 한 번에 변환하는 무료 웹 도구입니다.">
 <meta property="og:url" content="https://ysj-tools.github.io/unit-converter.html">
 <link rel="canonical" href="https://ysj-tools.github.io/unit-converter.html">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -64,6 +64,7 @@
 
 <div id="catTabs" class="cat-tabs" role="tablist" aria-label="단위 카테고리">
   <button type="button" class="cat-tab" role="tab" data-cat="area" aria-selected="true">넓이 (평·㎡)</button>
+  <button type="button" class="cat-tab" role="tab" data-cat="volume" aria-selected="false">부피 (리터·mL)</button>
   <button type="button" class="cat-tab" role="tab" data-cat="speed" aria-selected="false">네트워크 속도</button>
   <button type="button" class="cat-tab" role="tab" data-cat="data" aria-selected="false">데이터 용량</button>
   <button type="button" class="cat-tab" role="tab" data-cat="length" aria-selected="false">길이</button>
@@ -96,6 +97,7 @@
     <thead><tr><th>구분</th><th>기준 식</th><th>실무 예시</th></tr></thead>
     <tbody>
       <tr><td><strong>평 ↔ 제곱미터(㎡)</strong></td><td class="mono">1평 = 400/121 ㎡ (≈ 3.305785 ㎡)</td><td>전용 84㎡ ≈ 25.41평, 33평 ≈ 109.09㎡</td></tr>
+      <tr><td><strong>부피 (L · mL · 갤런)</strong></td><td class="mono">1 L = 1,000 mL(cc), 1 US gal = 3.785412 L</td><td>1 ㎥ = 1,000 L, 생수 500 mL = 0.5 L, 1 큰술 = 15 mL</td></tr>
       <tr><td><strong>Mbps ↔ MB/s</strong></td><td class="mono">1 Byte = 8 bit (÷ 8)</td><td>100 Mbps = 12.5 MB/s, 1 Gbps = 125 MB/s</td></tr>
       <tr><td><strong>GB(SI) ↔ GiB(IEC)</strong></td><td class="mono">1 GB = 10⁹ B, 1 GiB = 2³⁰ B</td><td>1 TB(1,000 GB) SSD → Windows 표기 약 931.32 GiB</td></tr>
       <tr><td><strong>섭씨(°C) ↔ 화씨(°F)</strong></td><td class="mono">°F = °C × 9/5 + 32</td><td>0°C = 32°F, 25°C = 77°F, 100°C = 212°F</td></tr>
@@ -126,6 +128,25 @@ const CATEGORIES = {
       { id: "ha", label: "헥타르 (ha)", factor: 1e4 },
       { id: "ft2", label: "제곱피트 (ft²)", factor: 0.3048 * 0.3048 },
       { id: "acre", label: "에이커 (acre)", factor: 4046.8564224 }
+    ]
+  },
+  volume: {
+    title: "부피 (리터·mL·갤런) 변환",
+    allowNegative: false,
+    defaultFrom: "l",
+    defaultTo: "ml",
+    defaultVal: "1",
+    units: [
+      { id: "ml", label: "밀리리터 (mL / cc)", factor: 0.001 },
+      { id: "l", label: "리터 (L)", factor: 1 },
+      { id: "m3", label: "세제곱미터 (㎥)", factor: 1000 },
+      { id: "cup", label: "계량컵 (200 mL, 한국)", factor: 0.2 },
+      { id: "tbsp", label: "큰술 (15 mL)", factor: 0.015 },
+      { id: "tsp", label: "작은술 (5 mL)", factor: 0.005 },
+      { id: "floz", label: "미국 액량 온스 (US fl oz)", factor: 0.0295735295625 },
+      { id: "usgal", label: "미국 갤런 (US gal)", factor: 3.785411784 },
+      { id: "ukgal", label: "영국 갤런 (UK gal)", factor: 4.54609 },
+      { id: "bbl", label: "배럴 (석유, 42 US gal)", factor: 158.987294928 }
     ]
   },
   speed: {
